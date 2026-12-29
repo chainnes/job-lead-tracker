@@ -1,0 +1,21 @@
+{
+  "jobs": [
+    {
+      "title": "AI Automation Specialist",
+      "excerpt": "Design automated workflows using AI tools. Flexible hours.",
+      "companyName": "FreeUp",
+      "employmentType": "Full Time",
+      "minSalary": 1800,
+      "maxSalary": 2200,
+      "salaryPeriod": "monthly",
+      "currency": "USD",
+      "locationRestrictions": ["Philippines"],
+      "timezoneRestrictions": [8],
+      "categories": ["Automation"],
+      "description": "<p>Remote role open to applicants in the Philippines. Flexible hours.</p>",
+      "pubDate": 1797449482,
+      "applicationLink": "https://himalayas.app/companies/freeup/jobs/ai-automation-specialist",
+      "guid": "https://himalayas.app/companies/freeup/jobs/ai-automation-specialist"
+    }
+  ]
+}

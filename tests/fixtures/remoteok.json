@@ -1,0 +1,20 @@
+[
+  {
+    "last_updated": 1798510814,
+    "legal": "API Terms of Service"
+  },
+  {
+    "slug": "remote-gis-specialist-acme-1",
+    "id": "1139001",
+    "epoch": 1798329609,
+    "date": "2026-12-27T00:00:09+00:00",
+    "company": "Acme Geo",
+    "position": "GIS Specialist",
+    "tags": ["gis", "remote"],
+    "description": "<p>Worldwide remote GIS work. Flexible schedule.</p>",
+    "location": "Worldwide",
+    "salary_min": 50000,
+    "salary_max": 70000,
+    "url": "https://remoteOK.com/remote-jobs/remote-gis-specialist-acme-1"
+  }
+]

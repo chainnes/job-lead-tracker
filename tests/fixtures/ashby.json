@@ -1,0 +1,30 @@
+{
+  "jobs": [
+    {
+      "id": "7458d4e9-da2e-47bd-98cb-adfda43d42b2",
+      "title": "LLM Engineer",
+      "employmentType": "FullTime",
+      "location": "Remote",
+      "secondaryLocations": [{"location": "Philippines"}],
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "address": {"postalAddress": {"addressCountry": "Philippines"}},
+      "jobUrl": "https://jobs.ashbyhq.com/example/7458",
+      "publishedAt": "2026-12-20T14:29:08.532+00:00",
+      "descriptionPlain": "Applied AI engineering. Flexible hours.",
+      "compensation": {
+        "compensationTierSummary": "$120K – $150K",
+        "summaryComponents": [
+          {
+            "compensationType": "Salary",
+            "interval": "1 YEAR",
+            "currencyCode": "USD",
+            "minValue": 120000,
+            "maxValue": 150000
+          }
+        ]
+      }
+    }
+  ]
+}

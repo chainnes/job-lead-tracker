@@ -1,0 +1,14 @@
+{
+  "jobs": [
+    {
+      "id": 111,
+      "title": "AI Implementation Specialist",
+      "absolute_url": "https://job-boards.greenhouse.io/example/jobs/111",
+      "company_name": "Example Co",
+      "location": {"name": "Remote, Philippines"},
+      "offices": [{"name": "Philippines"}],
+      "content": "&lt;p&gt;Remote implementation work. Flexible schedule.&lt;/p&gt;",
+      "first_published": "2026-12-16T04:49:42-05:00"
+    }
+  ]
+}

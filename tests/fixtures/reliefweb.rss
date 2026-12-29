@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>ReliefWeb Jobs</title>
+    <item>
+      <title>Remote Sensing Specialist - Example NGO</title>
+      <link>https://reliefweb.int/job/12345</link>
+      <guid>https://reliefweb.int/job/12345</guid>
+      <pubDate>Mon, 28 Dec 2026 08:00:00 +0000</pubDate>
+      <description>Home-based remote sensing support for Asia programmes.</description>
+      <category>Philippines</category>
+      <category>Home-based</category>
+    </item>
+  </channel>
+</rss>
