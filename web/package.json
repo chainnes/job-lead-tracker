@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "lint": "npm run build && wrangler types && tsc --noEmit && tsc -p client/tsconfig.json",
-    "test": "npm run build && node --test test/*.test.mjs",
+    "test": "npm run build && node --test test/worker.test.mjs && node --test test/worker-auth.test.mjs && node --test test/deploy.test.mjs",
     "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler pages dev dist",
     "prepare-deploy": "npm run build && node scripts/prepare-deploy.mjs"
   },

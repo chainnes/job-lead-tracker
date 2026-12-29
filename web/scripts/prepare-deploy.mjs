@@ -62,6 +62,7 @@ export async function ensureProject(call, databaseId) {
   return {
     url: `https://${project.subdomain}`,
     branch: project.production_branch || "main",
+    authEnabled: production.env_vars?.AUTH_ENABLED?.value === "true",
     hasPassword: Boolean(production.env_vars?.DASHBOARD_PASSWORD),
   };
 }
@@ -95,9 +96,9 @@ async function main() {
   await cp("dist", ".deploy/dist", { recursive: true });
 
   const lines = [`Dashboard URL: ${project.url}`];
-  if (!project.hasPassword) {
+  if (project.authEnabled && !project.hasPassword) {
     lines.push(
-      "DASHBOARD_PASSWORD is not set on the Pages project yet, so the dashboard stays locked. " +
+      "Sign-in is enabled but DASHBOARD_PASSWORD is not set on the Pages project, so the dashboard stays locked. " +
         "Add it as an encrypted secret in Cloudflare, then run this workflow again.",
     );
   }

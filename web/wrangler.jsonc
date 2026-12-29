@@ -7,6 +7,11 @@
   "name": "job-lead-tracker",
   "compatibility_date": "2026-12-29",
   "send_metrics": false,
+  "vars": {
+    // Password sign-in is off for the prototype. Set to "true" and add the
+    // DASHBOARD_PASSWORD secret to require sign-in again.
+    "AUTH_ENABLED": "false"
+  },
   "d1_databases": [
     {
       "binding": "DB",
