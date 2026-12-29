@@ -1,0 +1,165 @@
+:root {
+  --bg: #f4f1ea;
+  --ink: #1f2933;
+  --muted: #52606d;
+  --card: #ffffff;
+  --line: #e4e7eb;
+  --match: #0f6e56;
+  --review: #b45309;
+  --accent: #0f6e56;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), Georgia, serif;
+}
+
+.shell {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+}
+
+.eyebrow {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  color: var(--match);
+}
+
+.lede,
+.meta,
+.count,
+.empty,
+.excerpt,
+.details,
+.source,
+.company {
+  color: var(--muted);
+}
+
+.filters {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.filters label,
+.actions label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  background: #fff;
+}
+
+.list {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.card {
+  min-width: 0;
+  max-width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--match);
+  border-radius: 12px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card.review {
+  border-left-color: var(--review);
+}
+
+.card h2 {
+  margin: 8px 0;
+  font-size: 1.15rem;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pill {
+  background: #e6f4ef;
+  color: var(--match);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.8rem;
+}
+
+.card.review .pill {
+  background: #fff4e5;
+  color: var(--review);
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.saving,
+.error {
+  font-size: 0.85rem;
+}
+
+.error {
+  color: #9b1c1c;
+}
+
+a {
+  color: var(--accent);
+  display: inline-block;
+  padding: 6px 0;
+}
+
+.filters,
+.actions,
+.filters label,
+.actions label {
+  min-width: 0;
+}
+
+@media (min-width: 720px) {
+  .filters {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+
+  .actions {
+    grid-template-columns: 180px 1fr;
+    align-items: start;
+  }
+}

@@ -1,0 +1,17 @@
+[
+  {
+    "id": "abc-123",
+    "text": "Creative Technologist",
+    "categories": {
+      "commitment": "Full-time",
+      "location": "Remote - APAC",
+      "allLocations": ["Remote - APAC"]
+    },
+    "country": "PH",
+    "workplaceType": "remote",
+    "createdAt": 1786469891368,
+    "descriptionPlain": "Build creative automation tools. Asynchronous work is fine.",
+    "hostedUrl": "https://jobs.lever.co/example/abc-123",
+    "salaryRange": {"min": 70000, "max": 90000, "currency": "AUD", "interval": "year"}
+  }
+]

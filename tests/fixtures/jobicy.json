@@ -1,0 +1,21 @@
+{
+  "jobs": [
+    {
+      "id": 172879,
+      "url": "https://jobicy.com/jobs/172879-ai-engineer",
+      "jobTitle": "AI Engineer",
+      "companyName": "Neuron7.ai",
+      "jobIndustry": ["Software Engineering"],
+      "jobType": ["Full-Time"],
+      "jobGeo": "APAC, USA",
+      "jobLevel": "Senior",
+      "jobExcerpt": "Build applied AI systems.",
+      "jobDescription": "<p>Remote APAC role. Asynchronous collaboration is welcome.</p>",
+      "pubDate": "2026-12-28T22:16:03+00:00",
+      "salaryMin": 40000,
+      "salaryMax": 60000,
+      "salaryCurrency": "USD",
+      "salaryPeriod": "yearly"
+    }
+  ]
+}
