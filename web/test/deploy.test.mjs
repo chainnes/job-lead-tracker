@@ -32,12 +32,13 @@ function fakeCloudflare() {
 test("first deploy creates resources, later deploys reuse them", async () => {
   const { state, call } = fakeCloudflare();
   const first = await ensureProject(call, await ensureDatabase(call));
-  assert.deepEqual(first, { url: "https://job-lead-tracker-abc.pages.dev", branch: "main", hasPassword: false });
+  assert.deepEqual(first, { url: "https://job-lead-tracker-abc.pages.dev", branch: "main", authEnabled: false, hasPassword: false });
 
   state.project.deployment_configs.production.env_vars = { DASHBOARD_PASSWORD: { type: "secret_text" } };
   state.calls = [];
   const second = await ensureProject(call, await ensureDatabase(call));
   assert.equal(second.hasPassword, true);
+  assert.equal(second.authEnabled, false);
   assert.ok(state.calls.every((c) => c.startsWith("GET")));
 });
 

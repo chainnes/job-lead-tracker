@@ -60,7 +60,7 @@ flowchart TD
     I -->|after successful send| S
     G --> L[(data/leads.json)]
     L --> D2[Deploy dashboard workflow]
-    D2 --> W[Cloudflare Pages dashboard<br/>password sign-in]
+    D2 --> W[Cloudflare Pages dashboard<br/>sign-in optional, off for now]
     W --> P[(Cloudflare D1<br/>status and notes)]
 ```
 
@@ -84,7 +84,7 @@ Each email run follows this order:
 | Deduplication | SHA-256 hashes in `data/seen.json` |
 | Email | Gmail SMTP with an app password; Resend is optional |
 | Optional AI | Gemini free tier by default; paid providers stay off unless explicitly opted in |
-| Dashboard | Cloudflare Pages (free plan) with a password sign-in; statuses and notes in Cloudflare D1 |
+| Dashboard | Cloudflare Pages (free plan); optional password sign-in, off for the prototype; statuses and notes in Cloudflare D1 |
 
 ## Setup
 
@@ -117,7 +117,9 @@ To change the schedule, remember that Manila is UTC+8 all year. Avoid enabling p
 
 The private dashboard lives in [`web/`](web/) and runs on **Cloudflare Pages** at `https://job-lead-tracker.pages.dev`. If that name is taken, Cloudflare adds a few characters to it; the **Deploy dashboard** run summary shows the real address. Everything fits in Cloudflare's free plan.
 
-You can browse the collected leads, search them, filter by section, status, and source, and mark each lead New / Interested / Applied / Interview / Rejected / Skipped with notes. Visitors who are not signed in see only the sign-in form.
+You can browse the collected leads, search them, filter by section, status, and source, and mark each lead New / Interested / Applied / Interview / Rejected / Skipped with notes.
+
+**For now the dashboard opens without signing in.** Anyone who knows the address can see the leads and change statuses. Password sign-in is built in but switched off; see **Turning sign-in on** below.
 
 ### Set up the dashboard
 
@@ -127,10 +129,8 @@ You can browse the collected leads, search them, filter by section, status, and 
 2. In GitHub, open **Settings → Secrets and variables → Actions** and add:
    - `CLOUDFLARE_API_TOKEN` — the token you just created
    - `CLOUDFLARE_ACCOUNT_ID` — your Cloudflare account ID
-3. Open the **Actions** tab, choose **Deploy dashboard**, and click **Run workflow**. The first run creates the Pages project `job-lead-tracker` and the D1 database `job-lead-tracker`. The site shows "Dashboard locked" until you add a password.
-4. In Cloudflare, open **Workers & Pages → job-lead-tracker → Settings → Variables and Secrets → Add**. Choose the **Production** environment, name it `DASHBOARD_PASSWORD`, enter a long, unique password of at least 12 characters, select **Encrypt** (or the **Secret** type), and save. From a terminal you can instead run `npx wrangler pages secret put DASHBOARD_PASSWORD --project-name job-lead-tracker`.
-5. Run **Deploy dashboard** again. Cloudflare Pages applies new secrets only on the next deployment.
-6. Open the address and sign in.
+3. Open the **Actions** tab, choose **Deploy dashboard**, and click **Run workflow**. The first run creates the Pages project `job-lead-tracker` and the D1 database `job-lead-tracker`, then publishes the site.
+4. Open the address. The dashboard appears straight away.
 
 ### How it stays up to date
 
@@ -139,22 +139,35 @@ You can browse the collected leads, search them, filter by section, status, and 
 - If the Cloudflare secrets are missing, the deploy is skipped with a notice.
 - `data/leads.json` keeps up to 500 leads from the last 90 days (change `dashboard_retention_days` and `dashboard_max_leads` in the config). Leads you have marked or annotated stay in the dashboard after that.
 
-### Sign-in and security
+### Turning sign-in on
 
+1. In Cloudflare, open **Workers & Pages → job-lead-tracker → Settings → Variables and Secrets**.
+2. In the **Production** environment, edit `AUTH_ENABLED` and set it to `true`.
+3. Add `DASHBOARD_PASSWORD` as an encrypted secret with a long, unique password of at least 12 characters. From a terminal you can instead run `npx wrangler pages secret put DASHBOARD_PASSWORD --project-name job-lead-tracker`.
+4. Run **Deploy dashboard** again so the new settings take effect.
+
+With sign-in on:
 - The password is stored only as a Cloudflare secret. Changing it and redeploying signs out every device.
 - A session lasts 14 days. Eight wrong passwords from one network lock sign-in there for 15 minutes.
+- If `AUTH_ENABLED` is `true` but no password is set, the site stays locked rather than opening to everyone.
+
+To switch sign-in off again, set `AUTH_ENABLED` back to `false` and redeploy.
+
+### Other protections
+
+- Saves are limited to 60 per minute per network, whether or not sign-in is on.
 - Leads are bundled inside the server code, so there is no public data file.
+- Pages that show leads are marked private and are not cached or indexed.
 
 ### Run it locally
 
 ```bash
 cd web
 npm install
-cp .dev.vars.example .dev.vars   # then set a local test password of 12+ characters
 npm run dev
 ```
 
-Open `http://localhost:8788`. Local runs use their own local database.
+Open `http://localhost:8788`. Local runs use their own local database. To try sign-in locally, copy `.dev.vars.example` to `.dev.vars`, set a test password, and run `npm run dev -- --binding AUTH_ENABLED=true`.
 
 ## Usage
 

@@ -38,7 +38,8 @@ The collector does not need the dashboard. The dashboard does not send email. Th
 - **Gmail SMTP** can send one message a day to your own inbox.
 - **Cloudflare Pages** hosts the dashboard for free at a `pages.dev` address. Its Functions share the Workers free allowance of 100,000 requests a day and 10 ms of CPU per request.
 - **Cloudflare D1** is a small hosted SQLite database. It remembers statuses and notes across devices. The free plan allows 5 million rows read and 100,000 rows written per day.
-- **One password** protects the site, because you are the only user. It is kept as a Cloudflare secret.
+- **Optional password sign-in** is built in but switched off for the prototype, so the site opens directly. The `AUTH_ENABLED` setting turns it back on, and the password is kept as a Cloudflare secret.
+- **Rate limiting** allows at most 60 saves a minute from one network.
 
 ## Data flow
 
@@ -161,11 +162,11 @@ Merges each day's leads into `data/leads.json`. Without this, the file would hol
 ### 19. `web/` (the dashboard)
 
 - `web/scripts/build.mjs` trims `data/leads.json` to the fields the page needs, bundles the browser code, and packs everything into one file, `web/dist/_worker.js`. Cloudflare Pages calls this "advanced mode": that one file answers every request.
-- `web/src/index.ts` is the router. It decides which page or data to return and refuses anything private before sign-in.
-- `web/src/auth.ts` checks the password with a constant-time comparison, counts failed attempts, and creates a random session token. The browser keeps the token in an `HttpOnly` cookie, which page scripts cannot read. The database keeps only a keyed hash of it.
+- `web/src/index.ts` is the router. It decides which page or data to return and requires sign-in only when it is switched on.
+- `web/src/auth.ts` is used only when `AUTH_ENABLED` is `true`. It checks the password with a constant-time comparison, counts failed attempts, and creates a random session token. The browser keeps the token in an `HttpOnly` cookie, which page scripts cannot read. The database keeps only a keyed hash of it.
 - `web/src/pages/` holds the two HTML pages.
 - `web/client/app.ts` runs in the browser. It filters, sorts, draws the cards, and saves changes. It inserts job text with `textContent`, so a listing cannot inject HTML.
-- `web/migrations/0001_init.sql` creates the D1 tables for statuses, sessions, and failed sign-ins.
+- `web/migrations/0001_init.sql` creates the D1 tables for statuses, sessions, and failed sign-ins. `0002_write_limits.sql` adds the table used to rate-limit saves.
 - `web/wrangler.jsonc` configures local development only.
 
 ### 20. `.github/workflows/deploy-dashboard.yml`
@@ -217,11 +218,10 @@ cd web
 npm install
 npm run lint
 npm test
-cp .dev.vars.example .dev.vars   # set a local test password
 npm run dev
 ```
 
-`npm test` runs the built site in Cloudflare's local runtime and checks that signed-out visitors get no data, that repeated wrong passwords are blocked, and that statuses save. In the browser, sign in, search for a company, change a status, add a note, and reload. The status should still be there.
+`npm test` runs the built site in Cloudflare's local runtime and checks that the dashboard opens with sign-in off, that saves are rate limited, and, with sign-in on, that signed-out visitors get no data and repeated wrong passwords are blocked. In the browser, search for a company, change a status, add a note, and reload. The status should still be there.
 
 ## How to explain the project to clients or recruiters
 
@@ -235,7 +235,7 @@ Points worth mentioning:
 - One failing source does not cancel the whole digest.
 - Duplicates are removed with hashes, and jobs are marked sent only after email succeeds.
 - Filters are data, not buried in code, so the search can change without rewriting the program.
-- The dashboard is serverless. Every request passes a server-side sign-in check, the password is a managed secret, and each daily run redeploys it automatically.
+- The dashboard is serverless. saves are rate limited, sign-in can be switched on with a managed secret, and each daily run redeploys it automatically.
 - I wrote tests for normalization, filtering, deduplication, and email rendering.
 
 If someone asks what you would add next: company watchlists, official LinkedIn/Indeed alerts, or a weekly summary of applications.
@@ -250,7 +250,7 @@ If someone asks what you would add next: company watchlists, official LinkedIn/I
 - **LLM privacy:** send only public job text. Free-tier Gemini may use prompts to improve Google products.
 - **Paid AI:** off by default. Turning it on requires `llm.paid.enabled: true` and `LLM_ALLOW_PAID=true`, plus a spending cap.
 - **Email safety:** never pay a fee to apply. Treat unexpected "job offers" as suspicious.
-- **Dashboard privacy:** anyone with the password can open the dashboard, so use a long, unique one and keep it only in Cloudflare. Statuses and notes live in your D1 database and are never committed to Git. The site stays locked if the password secret is missing.
+- **Dashboard privacy:** while sign-in is off, anyone who finds the address can read the leads and change statuses and notes. The leads are public job postings, but your notes may be personal, so turn sign-in on before writing anything private. Statuses and notes live in your D1 database and are never committed to Git.
 
 ## Local commands cheat sheet
 

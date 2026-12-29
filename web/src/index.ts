@@ -6,11 +6,15 @@ import loginHtml from "./pages/login.html";
 import { cleanLead, isLeadStatus, MAX_NOTES, type Lead } from "../shared/leads";
 import { isSignedIn, login, logout, MIN_PASSWORD_LENGTH } from "./auth";
 
-interface AppEnv extends Env {
+interface AppEnv extends Omit<Env, "AUTH_ENABLED" | "DASHBOARD_PASSWORD"> {
+  // "true" turns the password sign-in back on. Anything else leaves the dashboard open.
+  AUTH_ENABLED?: string;
   DASHBOARD_PASSWORD?: string;
 }
 
 const MAX_BODY_BYTES = 32 * 1024;
+const WRITE_WINDOW_SECONDS = 60;
+const MAX_WRITES_PER_WINDOW = 60;
 
 const SECURITY_HEADERS: Record<string, string> = {
   "cache-control": "private, no-store",
@@ -96,6 +100,36 @@ async function listSaved(db: D1Database): Promise<Response> {
   return json({ saved });
 }
 
+/** Group IPv6 addresses by /64, since one client usually controls a whole /64. */
+function clientId(request: Request): string {
+  const ip = request.headers.get("cf-connecting-ip") ?? "local";
+  if (!ip.includes(":")) return ip;
+  const [head, tail = ""] = ip.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups = ip.includes("::")
+    ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right]
+    : left;
+  return groups.slice(0, 4).join(":");
+}
+
+/** Allow at most MAX_WRITES_PER_WINDOW saves per client per minute. */
+async function withinWriteLimit(request: Request, db: D1Database): Promise<boolean> {
+  const time = Math.floor(Date.now() / 1000);
+  const cutoff = time - WRITE_WINDOW_SECONDS;
+  const row = await db
+    .prepare(
+      `INSERT INTO write_limits (client, writes, window_start) VALUES (?1, 1, ?2)
+       ON CONFLICT (client) DO UPDATE SET
+         writes = CASE WHEN window_start > ?3 THEN writes + 1 ELSE 1 END,
+         window_start = CASE WHEN window_start > ?3 THEN window_start ELSE ?2 END
+       RETURNING writes`,
+    )
+    .bind(clientId(request), time, cutoff)
+    .first<{ writes: number }>();
+  return (row?.writes ?? 1) <= MAX_WRITES_PER_WINDOW;
+}
+
 async function saveLead(request: Request, db: D1Database): Promise<Response> {
   const raw = await readBody(request);
   if (raw === null) return json({ error: "Request too large" }, 413);
@@ -146,13 +180,15 @@ async function handle(request: Request, env: AppEnv): Promise<Response> {
   if (method === "GET" && path === "/styles.css") return respond(styles, "text/css");
   if (method === "GET" && path === "/favicon.ico") return respond(null, "text/plain", 204);
 
+  const authEnabled = env.AUTH_ENABLED === "true";
   const password = env.DASHBOARD_PASSWORD ?? "";
-  if (password.length < MIN_PASSWORD_LENGTH) return lockedPage();
+  if (authEnabled && password.length < MIN_PASSWORD_LENGTH) return lockedPage();
 
   if (method !== "GET" && method !== "POST") return respond("Method not allowed", "text/plain", 405);
   if (method === "POST" && !sameOrigin(request, url)) return json({ error: "Cross-site request refused" }, 403);
 
-  if (method === "POST" && path === "/login") {
+  if (!authEnabled && (path === "/login" || path === "/logout")) return redirect("/");
+  if (authEnabled && method === "POST" && path === "/login") {
     const raw = await readBody(request);
     if (raw === null) return loginPage("That request was too large.", 413);
     const result = await login(request, env.DB, new URLSearchParams(raw).get("password") ?? "", password);
@@ -163,9 +199,11 @@ async function handle(request: Request, env: AppEnv): Promise<Response> {
       : loginPage("That password is not correct.", 401);
   }
 
-  if (method === "POST" && path === "/logout") return redirect("/", await logout(request, env.DB, password));
+  if (authEnabled && method === "POST" && path === "/logout") {
+    return redirect("/", await logout(request, env.DB, password));
+  }
 
-  if (!(await isSignedIn(request, env.DB, password))) {
+  if (authEnabled && !(await isSignedIn(request, env.DB, password))) {
     if (method === "GET" && path === "/") return loginPage();
     return json({ error: "Sign in required" }, 401);
   }
@@ -174,7 +212,12 @@ async function handle(request: Request, env: AppEnv): Promise<Response> {
   if (method === "GET" && path === "/app.js") return respond(appJs, "text/javascript");
   if (method === "GET" && path === "/api/leads") return respond(leadsJson, "application/json");
   if (method === "GET" && path === "/api/status") return listSaved(env.DB);
-  if (method === "POST" && path === "/api/status") return saveLead(request, env.DB);
+  if (method === "POST" && path === "/api/status") {
+    if (!(await withinWriteLimit(request, env.DB))) {
+      return json({ error: "Too many saves. Wait a minute and try again." }, 429);
+    }
+    return saveLead(request, env.DB);
+  }
   return json({ error: "Not found" }, 404);
 }
 
