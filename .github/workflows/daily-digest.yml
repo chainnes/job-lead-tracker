@@ -9,9 +9,15 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: daily-digest
+  cancel-in-progress: false
+
 jobs:
   digest:
     runs-on: ubuntu-latest
+    outputs:
+      refreshed: ${{ steps.save.outputs.refreshed }}
     steps:
       - uses: actions/checkout@v4
 
@@ -39,14 +45,25 @@ jobs:
         run: python -m job_lead_tracker --skip-if-no-secrets
 
       - name: Save sent-job history and leads
+        id: save
         if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/seen.json data/leads.json web/data/leads.json
+          git add data/seen.json data/leads.json
           if git diff --cached --quiet; then
             echo "No history changes to commit."
           else
             git commit -m "Update job digest history"
+            git pull --rebase
             git push
+            echo "refreshed=true" >> "$GITHUB_OUTPUT"
           fi
+
+  refresh-dashboard:
+    needs: digest
+    if: needs.digest.outputs.refreshed == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy-dashboard.yml
+    secrets: inherit

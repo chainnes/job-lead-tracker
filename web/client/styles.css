@@ -18,10 +18,10 @@ body {
   margin: 0;
   padding: 0;
   max-width: 100%;
-  overflow-x: hidden;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-geist-sans), Georgia, serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.45;
 }
 
 .shell {
@@ -93,8 +93,7 @@ textarea {
   border-left: 4px solid var(--match);
   border-radius: 12px;
   padding: 16px;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
 .card.review {
@@ -162,4 +161,35 @@ a {
     grid-template-columns: 180px 1fr;
     align-items: start;
   }
+}
+
+[hidden] { display: none !important; }
+.filters, .list, .actions, .filters label, .actions label { grid-template-columns: minmax(0, 1fr); }
+.card p { margin: 6px 0; }
+.reasons { color: var(--review); font-size: 0.9rem; }
+.source, .score { font-size: 0.9rem; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.narrow { max-width: 420px; padding-top: 12vh; }
+.login { display: grid; gap: 14px; margin-top: 20px; }
+.login label { display: grid; gap: 6px; }
+input, select, textarea { font-size: 16px; color: var(--ink); }
+button {
+  font: inherit;
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+button.secondary { background: #fff; color: var(--ink); border-color: #c5cbd1; padding: 8px 14px; }
+.more { display: block; margin: 20px auto; }
+.saving { color: var(--muted); min-height: 1.2em; grid-column: 1 / -1; }
+.saving.error { color: #9b1c1c; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (min-width: 720px) {
+  .filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .filters .wide { grid-column: 1 / -1; }
+  .actions { grid-template-columns: 180px minmax(0, 1fr); }
 }

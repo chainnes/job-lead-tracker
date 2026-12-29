@@ -9,9 +9,8 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 output/
-web/.pglite/
-web/.next/
 web/node_modules/
+web/.wrangler/
 
 *.egg-info/
 dist/

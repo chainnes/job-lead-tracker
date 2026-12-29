@@ -1,0 +1,116 @@
+// Gets Cloudflare ready for `wrangler pages deploy`:
+// 1. finds or creates the D1 database and applies migrations,
+// 2. finds or creates the Pages project and binds the database to it,
+// 3. stages the build in .deploy/ and reports the real pages.dev address.
+import { spawnSync } from "node:child_process";
+import { appendFile, cp, mkdir, rm, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
+
+export const PROJECT = "job-lead-tracker";
+export const DATABASE = "job-lead-tracker";
+const API = "https://api.cloudflare.com/client/v4";
+
+export function makeClient({ token, account, fetchImpl = fetch }) {
+  return async function call(method, path, body, { allowMissing = false } = {}) {
+    const response = await fetchImpl(`${API}/accounts/${account}${path}`, {
+      method,
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok && data.success !== false) return data.result;
+    const errors = data.errors ?? [];
+    if (allowMissing && (response.status === 404 || errors.some((e) => e.code === 8000007))) return null;
+    const detail = errors.map((e) => `${e.code}: ${e.message}`).join("; ") || response.statusText;
+    const hint =
+      response.status === 401 || response.status === 403
+        ? " Check that CLOUDFLARE_API_TOKEN has Account > Cloudflare Pages > Edit and Account > D1 > Edit."
+        : "";
+    throw new Error(`Cloudflare API ${method} ${path} failed (${response.status}): ${detail}.${hint}`);
+  };
+}
+
+export async function ensureDatabase(call) {
+  const found = await call("GET", `/d1/database?name=${DATABASE}`);
+  const existing = found.find((db) => db.name === DATABASE);
+  if (existing) return existing.uuid;
+  console.log(`Creating D1 database ${DATABASE}`);
+  const created = await call("POST", "/d1/database", { name: DATABASE, primary_location_hint: "apac" });
+  return created.uuid;
+}
+
+export async function ensureProject(call, databaseId) {
+  const path = `/pages/projects/${PROJECT}`;
+  let project = await call("GET", path, undefined, { allowMissing: true });
+  if (!project) {
+    console.log(`Creating Pages project ${PROJECT}`);
+    project = await call("POST", "/pages/projects", { name: PROJECT, production_branch: "main" });
+  }
+  const production = project.deployment_configs?.production ?? {};
+  if (production.d1_databases?.DB?.id !== databaseId) {
+    console.log("Binding the D1 database to the Pages project");
+    // Only these fields change; existing secrets are left alone.
+    await call("PATCH", path, {
+      deployment_configs: {
+        production: {
+          d1_databases: { DB: { id: databaseId } },
+          fail_open: false,
+        },
+      },
+    });
+  }
+  return {
+    url: `https://${project.subdomain}`,
+    branch: project.production_branch || "main",
+    hasPassword: Boolean(production.env_vars?.DASHBOARD_PASSWORD),
+  };
+}
+
+async function main() {
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+  if (!token || !account) throw new Error("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must be set.");
+  const call = makeClient({ token, account });
+
+  const databaseId = await ensureDatabase(call);
+  await rm(".deploy", { recursive: true, force: true });
+  await mkdir(".deploy");
+  await writeFile(
+    ".deploy/d1.json",
+    JSON.stringify({
+      send_metrics: false,
+      d1_databases: [
+        { binding: "DB", database_name: DATABASE, database_id: databaseId, migrations_dir: "../migrations" },
+      ],
+    }),
+  );
+  const migrated = spawnSync(
+    "wrangler",
+    ["d1", "migrations", "apply", "DB", "--remote", "--config", ".deploy/d1.json"],
+    { stdio: "inherit", env: { ...process.env, CI: "true" } },
+  );
+  if (migrated.status !== 0) throw new Error("Applying D1 migrations failed.");
+
+  const project = await ensureProject(call, databaseId);
+  await cp("dist", ".deploy/dist", { recursive: true });
+
+  const lines = [`Dashboard URL: ${project.url}`];
+  if (!project.hasPassword) {
+    lines.push(
+      "DASHBOARD_PASSWORD is not set on the Pages project yet, so the dashboard stays locked. " +
+        "Add it as an encrypted secret in Cloudflare, then run this workflow again.",
+    );
+  }
+  for (const line of lines) console.log(line);
+  if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `branch=${project.branch}\n`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, `## Job leads dashboard\n\n${lines.join("\n\n")}\n`);
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    console.error(error.message);
+    process.exit(1);
+  });
+}

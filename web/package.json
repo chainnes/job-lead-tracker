@@ -1,28 +1,18 @@
 {
-  "name": "web",
-  "version": "0.1.0",
+  "name": "job-lead-tracker-dashboard",
+  "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && node scripts/migrate.mjs",
-    "start": "next start",
-    "lint": "eslint ."
-  },
-  "dependencies": {
-    "@electric-sql/pglite": "^0.6.4",
-    "next": "15.5.31",
-    "pg": "^8.23.1",
-    "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "build": "node scripts/build.mjs",
+    "lint": "npm run build && wrangler types && tsc --noEmit && tsc -p client/tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler pages dev dist",
+    "prepare-deploy": "npm run build && node scripts/prepare-deploy.mjs"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@types/node": "^20",
-    "@types/pg": "^8.23.1",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "15.5.31",
-    "typescript": "^5"
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   }
 }

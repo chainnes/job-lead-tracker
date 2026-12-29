@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +14,7 @@ from job_lead_tracker.digest import job_to_record, render_digest
 from job_lead_tracker.emailer import send_digest
 from job_lead_tracker.filters import evaluate_job
 from job_lead_tracker.http import HttpClient
+from job_lead_tracker.leads import load_leads, merge_leads
 from job_lead_tracker.llm import annotate_jobs
 from job_lead_tracker.models import RankedJob, SourceResult
 from job_lead_tracker.ranking import rank_job, sort_ranked
@@ -84,6 +84,7 @@ def run_pipeline(
 
     storage_path = ROOT / str(digest_cfg.get("storage_path") or "data/seen.json")
     store = SeenStore(storage_path, retention_days=int(digest_cfg.get("dedupe_retention_days") or 90))
+    all_matches, all_review = matches, review
     matches = [item for item in matches if not store.already_sent(item.job)]
     review = [item for item in review if not store.already_sent(item.job)]
 
@@ -101,7 +102,23 @@ def run_pipeline(
     digest_path = output_dir / "digest.html"
     digest_path.write_text(html_body, encoding="utf-8")
     (output_dir / "digest.txt").write_text(text_body, encoding="utf-8")
-    leads_path = _write_leads(matches, review, source_results)
+    history_path = ROOT / "data" / "leads.json"
+    # A dry run leaves the saved history alone and writes a preview beside the digest.
+    leads_path = output_dir / "leads.json" if dry_run else history_path
+
+    def save_leads(emailed: bool = False) -> None:
+        _write_leads(
+            all_matches,
+            all_review,
+            source_results,
+            history_path=history_path,
+            path=leads_path,
+            emailed=emailed,
+            retention_days=int(digest_cfg.get("dashboard_retention_days") or 90),
+            max_leads=int(digest_cfg.get("dashboard_max_leads") or 500),
+        )
+
+    save_leads()
     LOGGER.info("Wrote digest to %s and leads to %s", digest_path, leads_path)
 
     sent = False
@@ -134,7 +151,7 @@ def run_pipeline(
         sent = True
         store.mark_sent([item.job for item in matches + review])
         store.save()
-        _write_leads(matches, review, source_results, emailed=True)
+        save_leads(emailed=True)
         LOGGER.info("Saved sent-job hashes to %s", storage_path)
 
     return RunResult(
@@ -146,10 +163,14 @@ def _write_leads(
     matches: list[RankedJob],
     review: list[RankedJob],
     source_results: list[SourceResult],
+    *,
+    history_path: Path,
+    path: Path,
     emailed: bool = False,
-) -> Path:
+    retention_days: int = 90,
+    max_leads: int = 500,
+) -> None:
     payload = {
-        "generated_at": datetime.now(tz=UTC).replace(microsecond=0).isoformat(),
         "emailed": emailed,
         "matches": [job_to_record(item) for item in matches],
         "review": [job_to_record(item) for item in review],
@@ -164,11 +185,8 @@ def _write_leads(
             for result in source_results
         ],
     }
-    path = ROOT / "data" / "leads.json"
+    merged = merge_leads(
+        load_leads(history_path), payload, retention_days=retention_days, max_leads=max_leads
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    web_copy = ROOT / "web" / "data" / "leads.json"
-    if web_copy.parent.exists() or (ROOT / "web").exists():
-        web_copy.parent.mkdir(parents=True, exist_ok=True)
-        web_copy.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    return path
+    path.write_text(json.dumps(merged, indent=2) + "\n", encoding="utf-8")

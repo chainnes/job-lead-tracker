@@ -59,8 +59,9 @@ flowchart TD
     H --> I[Send digest via Gmail SMTP]
     I -->|after successful send| S
     G --> L[(data/leads.json)]
-    L --> W[Private web dashboard]
-    W --> P[(Postgres / local PGlite<br/>status and notes)]
+    L --> D2[Deploy dashboard workflow]
+    D2 --> W[Cloudflare Pages dashboard<br/>password sign-in]
+    W --> P[(Cloudflare D1<br/>status and notes)]
 ```
 
 Each email run follows this order:
@@ -72,7 +73,7 @@ Each email run follows this order:
 5. Rank the remaining jobs and optionally add AI summaries for a small number of them.
 6. Send one digest with **Matches** and **Needs review** sections.
 7. Save the included jobs as sent **only after** the email succeeds.
-8. Write `data/leads.json` so the dashboard can show the same collected leads.
+8. Add the collected leads to `data/leads.json` and redeploy the dashboard so it shows them.
 
 ## Tech stack
 
@@ -83,7 +84,7 @@ Each email run follows this order:
 | Deduplication | SHA-256 hashes in `data/seen.json` |
 | Email | Gmail SMTP with an app password; Resend is optional |
 | Optional AI | Gemini free tier by default; paid providers stay off unless explicitly opted in |
-| Dashboard | Next.js, private Grok Bot sign-in, Postgres on publish and PGlite locally |
+| Dashboard | Cloudflare Pages (free plan) with a password sign-in; statuses and notes in Cloudflare D1 |
 
 ## Setup
 
@@ -104,7 +105,7 @@ pip install -r requirements-dev.txt
 python3 -m job_lead_tracker --dry-run
 ```
 
-This writes `output/digest.html` and `data/leads.json`. It does not send email or change `data/seen.json`.
+This writes `output/digest.html` and a preview of the leads in `output/leads.json`. It does not send email or change anything in `data/`.
 
 6. Add the GitHub Secrets listed in **Turn it on**.
 7. Run the workflow manually from the **Actions** tab.
@@ -114,26 +115,46 @@ To change the schedule, remember that Manila is UTC+8 all year. Avoid enabling p
 
 ## Dashboard
 
-The dashboard lives in [`web/`](web/). It is meant to be published as a **private** Grok Build app, so Grok Bot sign-in is the only login. There is no custom password page.
+The private dashboard lives in [`web/`](web/) and runs on **Cloudflare Pages** at `https://job-lead-tracker.pages.dev`. If that name is taken, Cloudflare adds a few characters to it; the **Deploy dashboard** run summary shows the real address. Everything fits in Cloudflare's free plan.
 
-Locally:
+You can browse the collected leads, search them, filter by section, status, and source, and mark each lead New / Interested / Applied / Interview / Rejected / Skipped with notes. Visitors who are not signed in see only the sign-in form.
+
+### Set up the dashboard
+
+1. In Cloudflare, open [Account API tokens](https://dash.cloudflare.com/?to=/:account/api-tokens) and create a custom token limited to your account with these two permissions:
+   - **Account → Cloudflare Pages → Edit**
+   - **Account → D1 → Edit**
+2. In GitHub, open **Settings → Secrets and variables → Actions** and add:
+   - `CLOUDFLARE_API_TOKEN` — the token you just created
+   - `CLOUDFLARE_ACCOUNT_ID` — your Cloudflare account ID
+3. Open the **Actions** tab, choose **Deploy dashboard**, and click **Run workflow**. The first run creates the Pages project `job-lead-tracker` and the D1 database `job-lead-tracker`. The site shows "Dashboard locked" until you add a password.
+4. In Cloudflare, open **Workers & Pages → job-lead-tracker → Settings → Variables and Secrets → Add**. Choose the **Production** environment, name it `DASHBOARD_PASSWORD`, enter a long, unique password of at least 12 characters, select **Encrypt** (or the **Secret** type), and save. From a terminal you can instead run `npx wrangler pages secret put DASHBOARD_PASSWORD --project-name job-lead-tracker`.
+5. Run **Deploy dashboard** again. Cloudflare Pages applies new secrets only on the next deployment.
+6. Open the address and sign in.
+
+### How it stays up to date
+
+- [`.github/workflows/deploy-dashboard.yml`](.github/workflows/deploy-dashboard.yml) deploys on every push to `main`.
+- After a daily digest run saves new leads, it starts the same deploy. If the Gmail secrets are missing, the daily run is skipped and the dashboard keeps its current leads.
+- If the Cloudflare secrets are missing, the deploy is skipped with a notice.
+- `data/leads.json` keeps up to 500 leads from the last 90 days (change `dashboard_retention_days` and `dashboard_max_leads` in the config). Leads you have marked or annotated stay in the dashboard after that.
+
+### Sign-in and security
+
+- The password is stored only as a Cloudflare secret. Changing it and redeploying signs out every device.
+- A session lasts 14 days. Eight wrong passwords from one network lock sign-in there for 15 minutes.
+- Leads are bundled inside the server code, so there is no public data file.
+
+### Run it locally
 
 ```bash
 cd web
 npm install
+cp .dev.vars.example .dev.vars   # then set a local test password of 12+ characters
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000`. Local development uses a simulated viewer from `web/cursor/identity.dev.ts` and a local PGlite database. On the published private app, only the signed-in owner can open it, and statuses are stored in the app's Postgres database.
-
-The dashboard can:
-
-- browse collected matches and needs-review leads
-- search and filter by section or status
-- mark each lead New / Interested / Applied / Interview / Rejected / Skipped
-- save notes
-
-The daily email workflow still runs on its own. After it commits a new `data/leads.json`, republish or refresh the dashboard data so the site shows the latest leads.
+Open `http://localhost:8788`. Local runs use their own local database.
 
 ## Usage
 
@@ -147,6 +168,9 @@ python3 -m job_lead_tracker
 # Tests and lint
 pytest -q
 ruff check job_lead_tracker tests
+
+# Dashboard checks
+cd web && npm run lint && npm test
 ```
 
 ## Configuration
