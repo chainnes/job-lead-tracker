@@ -1,0 +1,18 @@
+{
+  // Local development config for the Cloudflare Pages dashboard.
+  // pages_build_output_dir is left out on purpose, so this file is local-only and
+  // the project's settings (including secrets) stay editable in the Cloudflare
+  // dashboard. scripts/prepare-deploy.mjs sets up the real D1 binding.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "job-lead-tracker",
+  "compatibility_date": "2026-12-29",
+  "send_metrics": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "job-lead-tracker",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

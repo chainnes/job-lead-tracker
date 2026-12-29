@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Job leads</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell narrow">
+    <p class="eyebrow">Private job tracker</p>
+    <h1>Sign in</h1>
+    <p class="lede">Enter your dashboard password to see your job leads.</p>
+    <!--message-->
+    <form class="login" method="post" action="/login">
+      <input type="text" name="username" value="owner" autocomplete="username" hidden>
+      <label>Password
+        <input type="password" name="password" autocomplete="current-password" required autofocus>
+      </label>
+      <button type="submit">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>

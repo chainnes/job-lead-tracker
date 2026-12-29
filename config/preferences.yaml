@@ -207,6 +207,8 @@ digest:
   max_jobs_per_email: 30       # Extra jobs stay unsent and appear in a later digest
   send_when_empty: false
   dedupe_retention_days: 90    # Keep hashes at least as long as listings remain visible
+  dashboard_retention_days: 90 # How long leads stay in data/leads.json for the dashboard
+  dashboard_max_leads: 500     # Leads you marked in the dashboard are kept there regardless
 
 llm:
   enabled: true                # Optional annotation; rule-based filtering always works

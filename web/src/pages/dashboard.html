@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job leads</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="topbar">
+        <p class="eyebrow">Private job tracker</p>
+        <form method="post" action="/logout"><button class="secondary" type="submit">Sign out</button></form>
+      </div>
+      <h1>Collected leads</h1>
+      <p class="meta" id="meta">Loading leads…</p>
+    </header>
+
+    <section class="filters" aria-label="Search and filters">
+      <label class="wide">Search
+        <input id="search" type="search" placeholder="Title, company, location, notes">
+      </label>
+      <label>Section
+        <select id="bucket">
+          <option value="all">All leads</option>
+          <option value="match">Matches</option>
+          <option value="review">Needs review</option>
+        </select>
+      </label>
+      <label>Status
+        <select id="status"><option value="all">All statuses</option></select>
+      </label>
+      <label>Source
+        <select id="source"><option value="all">All sources</option></select>
+      </label>
+      <label>Sort by
+        <select id="sort">
+          <option value="newest">Newest first</option>
+          <option value="score">Highest score</option>
+        </select>
+      </label>
+    </section>
+
+    <p class="error" id="error" role="alert" hidden></p>
+    <p class="count" id="count" aria-live="polite"></p>
+    <section class="list" id="list"></section>
+    <button class="secondary more" id="more" type="button" hidden>Show more</button>
+  </main>
+</body>
+</html>
