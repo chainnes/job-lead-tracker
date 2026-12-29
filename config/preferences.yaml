@@ -1,0 +1,224 @@
+# Personal job-search preferences for the daily digest.
+# Matching should be case-insensitive and use whole words/phrases.
+# Edit these lists as your interests change; the Python code only reads them.
+
+candidate:
+  country: Philippines
+  country_code: PH
+  timezone: Asia/Manila        # UTC+8 all year; the Philippines has no daylight saving time
+
+locations:
+  remote_only: true            # Exclude on-site and hybrid roles
+  accept:
+    - Philippines
+    - PH
+    - Worldwide
+    - Anywhere
+    - Anywhere in the World
+    - Global
+    - APAC
+    - Asia-Pacific
+    - Asia
+    - Southeast Asia
+  # If the listing does not say where applicants may live, put it in "Needs review".
+  unknown: review
+
+employment_types:
+  # Accept every employment type, including listings that do not state one.
+  allow_any: true
+
+compensation:
+  # Currency affects ranking only. It is a preference, not a hard filter.
+  preferred_currencies: [USD, AUD]
+  other_foreign_currencies_preferred: true
+  local_currency: PHP
+  exclude_local_currency: false   # Set to true to hide jobs that only pay in PHP
+  unknown: keep                   # Many good listings omit salary; show "Salary not listed"
+
+schedule:
+  latest_start: "11:00"           # 11:00 AM PHT is still acceptable
+  # Assumption: a required start before 06:00 PHT is treated as an overnight shift.
+  earliest_start: "06:00"
+  accept_flexible: true
+  accept_async: true
+  # Unstated or unclear hours go into a separate "Needs review" section.
+  unknown: review
+
+titles:
+  include:
+    - AI Automation Specialist
+    - Automation Developer
+    - AI Implementation Specialist
+    - AI Engineer
+    - Creative Technologist
+    - Workflow Automation Specialist
+    - GIS & Remote Sensing Specialist
+
+  # Close variations to try as well. Exclusions always win over these.
+  synonyms:
+    AI Automation Specialist:
+      - AI & Automation Specialist
+      - AI and Automation Specialist
+      - AI Automation Expert
+      - AI Automation Engineer
+    Automation Developer:
+      - Automation Engineer
+      - n8n Developer
+      - Automation and Integration Specialist
+    AI Implementation Specialist:
+      - AI Implementation Consultant
+      - AI Solutions Implementer
+    AI Engineer:
+      - Applied AI Engineer
+      - LLM Engineer
+      - Generative AI Engineer
+    Creative Technologist:
+      - Creative Technology Specialist
+    Workflow Automation Specialist:
+      - Workflow Automation Developer
+      - Workflow Automation Engineer
+    GIS & Remote Sensing Specialist:
+      - GIS Specialist
+      - Remote Sensing Specialist
+      - Geospatial Specialist
+      - GIS Developer
+      - Geospatial Engineer
+
+exclude:
+  # Exclusions are applied before inclusion, except where noted below.
+  titles:
+    generic_software_engineer:
+      - Software Engineer
+      - Software Developer
+      - Full-Stack Developer
+      - Full Stack Developer
+      - Frontend Developer
+      - Frontend Engineer
+      - Backend Developer
+      - Backend Engineer
+    business_insights:
+      - Business Insights Analyst
+    data_analyst:
+      - Data Analyst
+    data_scientist:
+      - Data Scientist
+      - Data Science
+    power_platform:
+      - Power Platform
+      - Power Automate
+      - Power Apps
+    seniority:
+      - Junior
+      - Jr
+      - Jr.
+    ai_labeling:
+      - AI Trainer
+      - AI Tutor
+      - AI Rater
+      - Data Labeler
+      - Data Labeller
+      - Data Labeling
+      - Data Annotation
+      - Data Annotator
+      - AI Evaluator
+      - RLHF
+
+  # Use these for the core duties of a role, not for a single passing mention.
+  # If a description only mentions one of them in passing, send the job to "Needs review".
+  core_duties:
+    power_platform:
+      - Power Platform
+      - Power Automate
+      - Power Apps
+    ai_labeling:
+      - label data
+      - labeling data
+      - data labeling
+      - data annotation
+      - annotate data
+      - rate AI responses
+      - rating AI responses
+      - evaluate AI responses
+      - RLHF
+
+search_queries:
+  - AI automation
+  - workflow automation
+  - automation developer
+  - AI implementation
+  - AI engineer
+  - creative technologist
+  - GIS
+  - remote sensing
+  - n8n
+
+ranking:
+  # Suggested points for a transparent, rule-based score.
+  exact_title_match: 30
+  synonym_title_match: 20
+  preferred_currency: 20
+  other_foreign_currency: 10
+  philippines_explicit: 10
+  confirmed_schedule: 15
+  climate_or_social_good: 10
+  posted_within_3_days: 5
+  local_currency_only: -15
+  good_keywords:
+    - climate
+    - environment
+    - sustainability
+    - conservation
+    - remote sensing
+    - GIS
+    - renewable
+    - nonprofit
+    - AI for good
+
+sources:
+  # Core public sources. Optional and restricted sources are disabled.
+  himalayas: true
+  jobicy: true
+  remoteok: true
+  remotive: true
+  we_work_remotely: true
+  working_nomads: true
+  arbeitnow: false
+  reliefweb_rss: true
+  company_boards: true
+  # Disabled because of terms of service or required approval. See README.md.
+  reliefweb_api: false
+  jobspy: false
+  onlinejobs_ph: false
+  climatebase: false
+
+# Add the board slug from a company's careers URL.
+# Example: https://job-boards.greenhouse.io/gitlab/... -> greenhouse: gitlab
+company_boards:
+  greenhouse: []
+  lever: []
+  ashby: []
+  workable: []
+  smartrecruiters: []
+
+digest:
+  timezone: Asia/Manila
+  local_time: "07:00"
+  storage_path: data/seen.json
+  max_jobs_per_email: 30       # Extra jobs stay unsent and appear in a later digest
+  send_when_empty: false
+  dedupe_retention_days: 90    # Keep hashes at least as long as listings remain visible
+
+llm:
+  enabled: true                # Optional annotation; rule-based filtering always works
+  provider: gemini             # gemini | groq | ollama | none
+  tier: free                   # free is the default; paid requires an explicit opt-in
+  model: gemini-3.5-flash-lite # Recheck that this model is on the free tier
+  max_jobs_per_run: 20
+  max_description_chars: 1500
+  fallback: rules              # If the LLM fails, still send the rule-based digest
+  paid:
+    enabled: false
+    # Paid models are never called automatically when a free quota runs out.
+    provider: gemini
+    model: gemini-3.5-flash-lite
+    monthly_budget_usd: 2.00   # Suggested cap; change to suit your budget
