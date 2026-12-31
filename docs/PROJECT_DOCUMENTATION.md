@@ -280,3 +280,21 @@ flowchart LR
 ```
 
 Save to tracker writes a Saved lead into D1. Notes stay private and are not part of this save.
+
+
+## Job assistant
+
+`/finder` is a local-first assistant. The browser parses a CV, scores jobs, and keeps the pipeline. Workers AI writes match notes, apply kits, prep notes, and interview feedback when the binding works. If AI is unavailable, keyword rules fill the same fields. AI requests are limited per network in KV. CV text is sent only for that request and is not stored.
+
+```mermaid
+flowchart TD
+    B[Browser] --> P[Profile in localStorage]
+    B --> F[Find jobs]
+    F --> W[Pages worker]
+    W --> S[Public job sources]
+    B --> T[Local pipeline board]
+    B --> A[Email alert signup]
+    A --> D[(D1 job_alerts)]
+    C[Cron Worker] --> D
+    C --> R[Resend]
+```

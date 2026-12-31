@@ -3,79 +3,127 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Universal job finder</title>
+  <title>Job assistant</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/finder.js" defer></script>
 </head>
 <body>
-  <main class="shell">
+  <main class="shell wide">
     <header class="hero">
       <div class="topbar">
         <p class="eyebrow">Job tracker</p>
         <nav class="nav"><a href="/">Leads</a> <a href="/briefing">Briefing</a></nav>
       </div>
-      <h1>Universal job finder</h1>
-      <p class="lede">Search public job sources, then filter the results. Sites that do not allow automated search are linked instead.</p>
+      <h1>Job assistant</h1>
+      <p class="lede">Profile, search, match, apply, track, prepare, and follow up. Your CV and notes stay in this browser.</p>
     </header>
 
-    <form class="finder-form" id="searchForm">
-      <label class="wide">Role or keywords
-        <input id="query" name="query" type="search" placeholder="AI automation, n8n, QA" value="AI automation">
-      </label>
-      <label>Category
-        <select id="category"></select>
-      </label>
-      <button type="submit" id="generate">Generate jobs</button>
-    </form>
-    <p class="error" id="error" role="alert" hidden></p>
-    <p class="meta" id="status"></p>
-    <p class="deeplinks" id="deeplinks"></p>
-    <p class="meta" id="counts"></p>
+    <nav class="steps" id="steps">
+      <button type="button" data-step="profile">1 Profile</button>
+      <button type="button" data-step="find">2 Find</button>
+      <button type="button" data-step="match">3 Match</button>
+      <button type="button" data-step="apply">4 Apply</button>
+      <button type="button" data-step="track">5 Track</button>
+      <button type="button" data-step="prepare">6 Prepare</button>
+      <button type="button" data-step="follow">7 Follow up</button>
+      <button type="button" data-step="alerts">Alerts</button>
+    </nav>
 
-    <section class="filters" aria-label="Result filters">
-      <label>Workplace
-        <select id="workplace"><option value="all">Any</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option></select>
-      </label>
-      <label>Region
-        <select id="region"><option value="all">Any</option><option value="worldwide">Worldwide</option><option value="apac">APAC</option><option value="ph">PH-eligible</option></select>
-      </label>
-      <label>Contract type
-        <input id="contract" type="search" placeholder="contract, part-time">
-      </label>
-      <label>Minimum salary
-        <span class="pair"><input id="minSalary" type="number" min="0" placeholder="Amount"><select id="currency"><option>USD</option><option>AUD</option><option>CAD</option><option>NZD</option><option>SGD</option><option>EUR</option><option>PHP</option></select></span>
-      </label>
-      <label>Posted within
-        <select id="posted"><option value="all">Any time</option><option value="1">24 hours</option><option value="7">7 days</option><option value="30">30 days</option></select>
-      </label>
-      <label>Source
-        <select id="source"><option value="all">All sources</option></select>
-      </label>
-      <label>Salary
-        <select id="hasSalary"><option value="all">Any</option><option value="yes">Has salary</option></select>
-      </label>
-      <label>Sort
-        <select id="sort"><option value="fit">AI fit</option><option value="date">Date</option><option value="pay">Pay</option></select>
-      </label>
-      <label class="wide">Exclude keywords
-        <input id="exclude" type="text">
-      </label>
+    <section class="panel" data-panel="profile">
+      <h2>Profile</h2>
+      <label>Upload CV <input id="cvFile" type="file" accept=".pdf,.docx,.txt,text/plain"></label>
+      <label>CV text <textarea id="cvText" rows="8" placeholder="Paste your CV"></textarea></label>
+      <label>Target roles <input id="roles" type="text" placeholder="AI automation engineer"></label>
+      <label>Location and timezone <input id="location" type="text" placeholder="Philippines, Asia/Manila"></label>
+      <label>Pay currency <select id="payCurrency"><option>USD</option><option>AUD</option><option>CAD</option><option>NZD</option><option>SGD</option><option>EUR</option><option>PHP</option></select></label>
+      <label>Work type <input id="workType" type="text" placeholder="Remote contract or part-time"></label>
+      <button type="button" id="saveProfile">Save profile on this device</button>
+      <p class="meta" id="profileStatus"></p>
     </section>
 
-    <section class="ai-panel" id="aiPanel" hidden>
-      <h2>Top picks for you</h2>
-      <label>Your profile
-        <textarea id="profile" rows="4"></textarea>
-      </label>
-      <button class="secondary" type="button" id="rerank">Update picks</button>
-      <div id="picks"></div>
-      <div id="suggestions"></div>
+    <section class="panel" data-panel="find" hidden>
+      <form class="finder-form" id="searchForm">
+        <label class="wide">Role or keywords <input id="query" type="search" value="AI automation"></label>
+        <label>Category <select id="category"></select></label>
+        <button type="submit" id="generate">Generate jobs</button>
+      </form>
+      <p class="error" id="error" role="alert" hidden></p>
+      <p class="meta" id="status"></p>
+      <p class="deeplinks" id="deeplinks"></p>
+      <p class="meta" id="counts"></p>
+      <section class="filters" aria-label="Result filters">
+        <label>Workplace <select id="workplace"><option value="all">Any</option><option value="remote">Remote</option><option value="hybrid">Hybrid</option><option value="onsite">On-site</option></select></label>
+        <label>Region <select id="region"><option value="all">Any</option><option value="worldwide">Worldwide</option><option value="apac">APAC</option><option value="ph">PH-eligible</option></select></label>
+        <label>Contract type <input id="contract" type="search" placeholder="contract, part-time"></label>
+        <label>Minimum salary <span class="pair"><input id="minSalary" type="number" min="0"><select id="currency"><option>USD</option><option>AUD</option><option>CAD</option><option>NZD</option><option>SGD</option><option>EUR</option><option>PHP</option></select></span></label>
+        <label>Posted within <select id="posted"><option value="all">Any time</option><option value="1">24 hours</option><option value="7">7 days</option><option value="30">30 days</option></select></label>
+        <label>Source <select id="source"><option value="all">All sources</option></select></label>
+        <label>Salary <select id="hasSalary"><option value="all">Any</option><option value="yes">Has salary</option></select></label>
+        <label>Sort <select id="sort"><option value="fit">AI fit</option><option value="date">Date</option><option value="pay">Pay</option></select></label>
+        <label class="wide">Exclude keywords <input id="exclude" type="text"></label>
+      </section>
+      <div class="filter-actions" id="resultTools" hidden>
+        <button class="secondary" type="button" id="viewTable">Table</button>
+        <button class="secondary" type="button" id="viewCards">Cards</button>
+        <button type="button" id="downloadXlsx">Download Excel (.xlsx)</button>
+        <button class="secondary" type="button" id="downloadCsv">Download CSV</button>
+      </div>
+      <p class="count" id="count"></p>
+      <div class="sheet-wrap" id="sheetWrap" hidden>
+        <table class="sheet" id="sheet"><thead></thead><tbody></tbody></table>
+      </div>
+      <section class="list" id="list"></section>
     </section>
 
-    <p class="count" id="count"></p>
-    <section class="list" id="list"></section>
+    <section class="panel" data-panel="match" hidden>
+      <h2>Match</h2>
+      <p class="meta">Fit scores compare each job with the profile and CV on this device.</p>
+      <div id="matchList"></div>
+    </section>
+
+    <section class="panel" data-panel="apply" hidden>
+      <h2>Apply kit</h2>
+      <label>Job <select id="applyJob"></select></label>
+      <button type="button" id="makeKit">Build apply kit</button>
+      <div id="kit"></div>
+    </section>
+
+    <section class="panel" data-panel="track" hidden>
+      <h2>Track</h2>
+      <div class="board" id="board"></div>
+      <div class="filter-actions">
+        <button class="secondary" type="button" id="exportJson">Export JSON</button>
+        <button class="secondary" type="button" id="exportTrackCsv">Export CSV</button>
+        <button class="secondary" type="button" id="exportTrackXlsx">Export Excel</button>
+        <label>Import JSON <input id="importJson" type="file" accept="application/json"></label>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="prepare" hidden>
+      <h2>Prepare</h2>
+      <label>Job <select id="prepJob"></select></label>
+      <button type="button" id="makePrep">Build prep notes</button>
+      <div id="prep"></div>
+      <label>Mock answer <textarea id="mockAnswer" rows="4"></textarea></label>
+      <button class="secondary" type="button" id="mockFeedback">Get feedback</button>
+      <p id="feedback"></p>
+    </section>
+
+    <section class="panel" data-panel="follow" hidden>
+      <h2>Follow up</h2>
+      <div id="followList"></div>
+    </section>
+
+    <section class="panel" data-panel="alerts" hidden>
+      <h2>Email job alerts</h2>
+      <p class="meta">We store only your email, saved search, frequency, timezone, and last send time. Confirm the email before alerts start. Every message has unsubscribe and manage links.</p>
+      <label>Email <input id="alertEmail" type="email"></label>
+      <label>Frequency <select id="alertFrequency"><option>Daily</option><option>Weekly</option><option>Monthly</option></select></label>
+      <label>Timezone <input id="alertTimezone" type="text" value="Asia/Manila"></label>
+      <button type="button" id="subscribe">Subscribe to this search</button>
+      <p class="meta" id="alertStatus"></p>
+    </section>
   </main>
-
   <aside class="drawer" id="drawer" hidden>
     <div class="drawer-card">
       <button class="secondary" type="button" id="closeDrawer">Close</button>

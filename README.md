@@ -115,6 +115,22 @@ This writes `output/digest.html` and a preview of the leads in `output/leads.jso
 To change the schedule, remember that Manila is UTC+8 all year. Avoid enabling paid services unless you deliberately want paid usage.
 
 
+
+## Job assistant
+
+Open `https://job-lead-tracker.pages.dev/finder`. The page is public. Profile, CV text, saved jobs, notes, and status history stay in the browser. Nothing about a CV is stored on the server.
+
+Steps: Profile, Find, Match, Apply, Track, Prepare, Follow up. After a search, switch between the spreadsheet table and cards. Download Excel or CSV. The Excel file has a styled header, frozen header row, filters, and clickable links. The CSV starts with a UTF-8 BOM so Excel opens it cleanly.
+
+Email alerts are optional. A visitor enters an email, confirms it, and can change frequency or unsubscribe from links in each message. The only server-side personal data is the alert subscription: email, saved search, frequency, timezone, and last send time. Confirmation state and a token hash are stored only so double opt-in and unsubscribe work. Pages cannot run cron jobs, so a small Worker named `job-lead-alerts` sends the digests.
+
+Alert secrets:
+- `RESEND_API_KEY` sends confirmation and digest emails. If it is missing, subscriptions still save and the page says alerts start soon.
+- `RESEND_FROM` is optional. Without it, mail is sent from `Job Alerts <onboarding@resend.dev>`, which only delivers to the Resend account email until `chainnes.com` is verified.
+- `ALERT_TOKEN_SECRET` signs confirm, manage, and unsubscribe links. The deploy creates one if it is missing. Save that value as a GitHub secret so later deploys keep the same links.
+
+The deploy token also needs **Account → Workers Scripts → Edit** to publish the alert Worker.
+
 ## Universal job finder
 
 Open `https://job-lead-tracker.pages.dev/finder`. Type a role, pick a category, and click **Generate jobs**. The page searches public sources in parallel, removes duplicates, and lets you filter the results immediately. LinkedIn, Indeed, Glassdoor, OnlineJobs.ph, and JobStreet are not scraped. The page shows an **Open this search** link for each of those sites.

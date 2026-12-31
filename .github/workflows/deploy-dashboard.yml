@@ -58,6 +58,10 @@ jobs:
         id: prepare
         if: steps.check.outputs.ready == 'true'
         working-directory: web
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM: ${{ secrets.RESEND_FROM }}
+          ALERT_TOKEN_SECRET: ${{ secrets.ALERT_TOKEN_SECRET }}
         run: npm run prepare-deploy
 
       - name: Deploy to Cloudflare Pages

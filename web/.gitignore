@@ -7,3 +7,5 @@ worker-configuration.d.ts
 .dev.vars*
 !.dev.vars.example
 .env*
+
+dist-alerts/
