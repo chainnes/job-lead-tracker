@@ -11,6 +11,8 @@ import { isSignedIn, login, logout, MIN_PASSWORD_LENGTH } from "./auth";
 import { deepLinks, safeUrl, stripHtml, type FinderJob } from "../shared/finder";
 import { searchJobs, type FinderEnv } from "./finder/search";
 import { rankJobs } from "./finder/rank";
+import { alertsReady, cleanEmail, confirmLinks, hashToken, sendAlertEmail, type AlertEnv } from "./alerts";
+import { askAi, keywordKit } from "./assistant";
 
 interface AppEnv extends Omit<Env, "AUTH_ENABLED" | "DASHBOARD_PASSWORD"> {
   // "true" turns the password sign-in back on. Anything else leaves the dashboard open.
@@ -24,9 +26,12 @@ interface AppEnv extends Omit<Env, "AUTH_ENABLED" | "DASHBOARD_PASSWORD"> {
   SERPAPI_KEY?: string;
   USAJOBS_API_KEY?: string;
   USAJOBS_EMAIL?: string;
+  RESEND_API_KEY?: string;
+  RESEND_FROM?: string;
+  ALERT_TOKEN_SECRET?: string;
 }
 
-const MAX_BODY_BYTES = 32 * 1024;
+const MAX_BODY_BYTES = 200 * 1024;
 const WRITE_WINDOW_SECONDS = 60;
 const MAX_WRITES_PER_WINDOW = 60;
 
@@ -323,6 +328,82 @@ async function finderSave(request: Request, db: D1Database): Promise<Response> {
   return json({ ok: true });
 }
 
+
+async function withinAiLimit(request: Request, env: AppEnv): Promise<boolean> {
+  if (!env.CACHE) return true;
+  const key = `ai:${clientId(request)}:${new Date().toISOString().slice(0, 13)}`;
+  const current = Number((await env.CACHE.get(key)) || "0");
+  if (current >= 20) return false;
+  await env.CACHE.put(key, String(current + 1), { expirationTtl: 3600 });
+  return true;
+}
+
+async function assistantReply(request: Request, env: AppEnv, kind: string): Promise<Response> {
+  if (!(await withinAiLimit(request, env))) return json({ error: "Too many AI requests. Try again later." }, 429);
+  const raw = await readBody(request);
+  if (raw === null) return json({ error: "Request too large" }, 413);
+  let body: { profile?: { cvText?: string; roles?: string }; job?: { title?: string; description?: string }; answer?: string };
+  try { body = JSON.parse(raw); } catch { return json({ error: "Invalid JSON" }, 400); }
+  const title = String(body.job?.title || "this role").slice(0, 180);
+  const profile = `${body.profile?.roles || ""} ${body.profile?.cvText || ""}`.slice(0, 4000);
+  const fallback = keywordKit(title, profile);
+  if (kind === "kit") {
+    const ai = await askAi(env.AI, `Write a short cover note, two CV bullet tweaks, and two screening answers for ${title}. Profile: ${profile}. Posting: ${String(body.job?.description || "").slice(0, 1500)}`);
+    return json({ cover: ai || fallback.cover, bullets: fallback.bullets.join(" "), answers: fallback.answers.join(" ") });
+  }
+  if (kind === "prep") {
+    const ai = await askAi(env.AI, `For ${title}, list tools to brush up on, likely interview questions, which projects to show, and one thing to practice. Profile: ${profile}`);
+    return json({ prepare: ai || fallback.prepare });
+  }
+  const ai = await askAi(env.AI, `Give brief interview feedback on this answer for ${title}: ${String(body.answer || "").slice(0, 1500)}`);
+  return json({ feedback: ai || "Name the task, the tool you used, and the result. Keep the answer under one minute." });
+}
+
+async function subscribeAlert(request: Request, env: AppEnv): Promise<Response> {
+  if (!(await withinWriteLimit(request, env.DB))) return json({ error: "Too many signups. Wait a minute and try again." }, 429);
+  const raw = await readBody(request);
+  if (raw === null) return json({ error: "Request too large" }, 413);
+  let body: { email?: string; frequency?: string; timezone?: string; query?: string; category?: string };
+  try { body = JSON.parse(raw); } catch { return json({ error: "Invalid JSON" }, 400); }
+  const email = cleanEmail(String(body.email || ""));
+  const frequency = ["Daily", "Weekly", "Monthly"].includes(String(body.frequency)) ? String(body.frequency) : "";
+  if (!email || !frequency) return json({ error: "Enter a valid email and frequency." }, 400);
+  const secret = env.ALERT_TOKEN_SECRET || "";
+  if (!secret) return json({ error: "Alerts are not configured yet." }, 503);
+  const id = crypto.randomUUID();
+  const token = await hashToken(secret, id, "manage");
+  await env.DB.prepare("INSERT INTO job_alerts (id, email, search, frequency, timezone, confirmed, token_hash) VALUES (?1, ?2, ?3, ?4, ?5, 0, ?6)")
+    .bind(id, email, JSON.stringify({ query: String(body.query || "").slice(0, 120), category: String(body.category || "Any").slice(0, 40) }), frequency, String(body.timezone || "Asia/Manila").slice(0, 60), token)
+    .run();
+  const links = confirmLinks(id, token);
+  const sent = await sendAlertEmail(env, email, "Confirm your job alerts", `<p>Confirm this saved search.</p><p><a href="${links.confirm}">Confirm subscription</a></p><p><a href="${links.unsubscribe}">Unsubscribe</a></p>`, `Confirm: ${links.confirm}`);
+  if (!alertsReady(env)) return json({ message: "Subscription saved. Alerts start soon, after the email key is added. Check your inbox if a confirmation was sent." });
+  return json({ message: sent ? "Check your email to confirm the subscription." : "Subscription saved, but the confirmation email could not be sent." });
+}
+
+async function alertAction(url: URL, env: AppEnv, action: string): Promise<Response> {
+  const id = url.searchParams.get("id") || "";
+  const token = url.searchParams.get("token") || "";
+  const secret = env.ALERT_TOKEN_SECRET || "";
+  if (!id || !secret || token !== await hashToken(secret, id, "manage")) return html("<p>That link is not valid.</p>", 400);
+  if (action === "confirm") {
+    await env.DB.prepare("UPDATE job_alerts SET confirmed = 1 WHERE id = ?1").bind(id).run();
+    return html("<p>Subscription confirmed. You can close this page.</p>");
+  }
+  if (action === "unsubscribe") {
+    await env.DB.prepare("DELETE FROM job_alerts WHERE id = ?1").bind(id).run();
+    return html("<p>You are unsubscribed.</p>");
+  }
+  if (url.searchParams.get("frequency")) {
+    const frequency = url.searchParams.get("frequency") || "";
+    if (["Daily", "Weekly", "Monthly"].includes(frequency)) {
+      await env.DB.prepare("UPDATE job_alerts SET frequency = ?1 WHERE id = ?2").bind(frequency, id).run();
+      return html(`<p>Frequency updated to ${frequency}.</p>`);
+    }
+  }
+  return html(`<p>Choose a frequency:</p><p><a href="?id=${id}&token=${token}&frequency=Daily">Daily</a> · <a href="?id=${id}&token=${token}&frequency=Weekly">Weekly</a> · <a href="?id=${id}&token=${token}&frequency=Monthly">Monthly</a></p><p><a href="/alerts/unsubscribe?id=${id}&token=${token}">Unsubscribe</a></p>`);
+}
+
 async function handle(request: Request, env: AppEnv): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -370,6 +451,13 @@ async function handle(request: Request, env: AppEnv): Promise<Response> {
   if (method === "GET" && path === "/api/leads") return leadsResponse(env.DB);
   if (method === "POST" && path === "/api/finder/search") return finderSearch(request, env);
   if (method === "POST" && path === "/api/finder/save") return finderSave(request, env.DB);
+  if (method === "POST" && path === "/api/assistant/kit") return assistantReply(request, env, "kit");
+  if (method === "POST" && path === "/api/assistant/prep") return assistantReply(request, env, "prep");
+  if (method === "POST" && path === "/api/assistant/interview") return assistantReply(request, env, "interview");
+  if (method === "POST" && path === "/api/alerts/subscribe") return subscribeAlert(request, env);
+  if (method === "GET" && path === "/alerts/confirm") return alertAction(url, env, "confirm");
+  if (method === "GET" && path === "/alerts/unsubscribe") return alertAction(url, env, "unsubscribe");
+  if (method === "GET" && path === "/alerts/manage") return alertAction(url, env, "manage");
   if (method === "GET" && path === "/api/status") {
     const includeNotes = authEnabled && (await isSignedIn(request, env.DB, password));
     return listSaved(env.DB, includeNotes);

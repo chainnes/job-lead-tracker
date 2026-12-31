@@ -87,6 +87,14 @@ await build({
 });
 await copyFile("client/styles.css", "generated/styles.txt");
 await copyFile("../docs/BRIEFING.md", "generated/briefing.txt");
+await build({
+  entryPoints: ["alerts/worker.ts"],
+  bundle: true,
+  format: "esm",
+  target: "es2022",
+  outfile: "dist-alerts/worker.js",
+  logLevel: "warning",
+});
 await rm("dist", { recursive: true, force: true });
 await build({
   entryPoints: ["src/index.ts"],

@@ -82,6 +82,69 @@ export async function ensureProject(call, databaseId, kvId) {
   };
 }
 
+async function ensureAlertSecret(call) {
+  if (process.env.ALERT_TOKEN_SECRET) return process.env.ALERT_TOKEN_SECRET;
+  const project = await call("GET", `/pages/projects/${PROJECT}`);
+  if (project.deployment_configs?.production?.env_vars?.ALERT_TOKEN_SECRET) {
+    console.log("ALERT_TOKEN_SECRET is already set on Pages. Add the same value as a GitHub secret so the alert Worker can sign links.");
+    return "";
+  }
+  const generated = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const put = spawnSync("wrangler", ["pages", "secret", "put", "ALERT_TOKEN_SECRET", "--project-name", PROJECT], {
+    input: generated,
+    stdio: ["pipe", "inherit", "inherit"],
+    env: { ...process.env, CI: "true" },
+  });
+  if (put.status !== 0) console.warn("Could not set ALERT_TOKEN_SECRET on Pages.");
+  console.log("Created ALERT_TOKEN_SECRET for this deploy. Save the same value as GitHub secret ALERT_TOKEN_SECRET so later deploys keep working links.");
+  return generated;
+}
+
+async function deployAlerts(databaseId, alertSecret) {
+  const config = {
+    name: "job-lead-alerts",
+    main: "worker.js",
+    compatibility_date: "2026-12-29",
+    workers_dev: false,
+    triggers: { crons: ["0 0 * * *"] },
+    d1_databases: [{ binding: "DB", database_name: "job-lead-tracker", database_id: databaseId }],
+  };
+  await writeFile(".deploy/alerts.json", JSON.stringify(config, null, 2));
+  const deployed = spawnSync("wrangler", ["deploy", "--config", ".deploy/alerts.json"], {
+    cwd: "dist-alerts",
+    stdio: "inherit",
+    env: { ...process.env, CI: "true" },
+  });
+  // wrangler resolves main relative to the config file, so deploy from .deploy.
+  if (deployed.status !== 0) {
+    const retry = spawnSync("wrangler", ["deploy", "../dist-alerts/worker.js", "--config", "alerts.json", "--name", "job-lead-alerts"], {
+      cwd: ".deploy",
+      stdio: "inherit",
+      env: { ...process.env, CI: "true" },
+    });
+    if (retry.status !== 0) console.warn("Alert Worker deploy failed. Pages search still works. The API token needs Workers Scripts Edit.");
+  }
+  for (const name of ["RESEND_API_KEY", "RESEND_FROM", "ALERT_TOKEN_SECRET"]) {
+    const value = name === "ALERT_TOKEN_SECRET" ? alertSecret || process.env[name] : process.env[name];
+    if (!value) {
+      console.log(`${name} is not set for alert sending.`);
+      continue;
+    }
+    if (name !== "ALERT_TOKEN_SECRET" || !process.env.PAGES_SECRET_ALREADY) {
+      spawnSync("wrangler", ["pages", "secret", "put", name, "--project-name", "job-lead-tracker"], {
+        input: value,
+        stdio: ["pipe", "inherit", "inherit"],
+        env: { ...process.env, CI: "true" },
+      });
+    }
+    spawnSync("wrangler", ["secret", "put", name, "--name", "job-lead-alerts"], {
+      input: value,
+      stdio: ["pipe", "inherit", "inherit"],
+      env: { ...process.env, CI: "true" },
+    });
+  }
+}
+
 async function main() {
   const token = process.env.CLOUDFLARE_API_TOKEN;
   const account = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -116,6 +179,9 @@ async function main() {
     console.warn(`KV cache was not created: ${error.message}. Add Account > Workers KV Storage > Edit to the API token.`);
   }
   const project = await ensureProject(call, databaseId, kvId);
+  const alertSecret = await ensureAlertSecret(call);
+  if (alertSecret) process.env.ALERT_TOKEN_SECRET = alertSecret;
+  await deployAlerts(databaseId, alertSecret);
   await cp("dist", ".deploy/dist", { recursive: true });
 
   const lines = [`Dashboard URL: ${project.url}`];
