@@ -29,7 +29,12 @@ function fakeCloudflare() {
       return reply(state.project);
     }
     if (!state.project) return reply(null, 404);
-    if (init.method === "PATCH") Object.assign(state.project.deployment_configs.production, body.deployment_configs.production);
+    if (init.method === "PATCH") {
+      if (body.deployment_configs.production?.fail_open !== body.deployment_configs.preview?.fail_open) {
+        return reply(null, 400);
+      }
+      Object.assign(state.project.deployment_configs.production, body.deployment_configs.production);
+    }
     return reply(state.project);
   };
   return { state, call: makeClient({ token: "t", account: "acct", fetchImpl }) };
