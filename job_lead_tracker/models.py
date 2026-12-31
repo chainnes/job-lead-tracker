@@ -70,6 +70,11 @@ class FilterDecision:
     location_status: str = "unknown"
     schedule_status: str = "unknown"
     schedule_label: str = "Schedule not listed"
+    contract_type: str = "unknown"
+    eligibility: str = "unknown"
+    pay_currency: str = ""
+    pay_hourly_usd: float | None = None
+    pay_monthly_usd: float | None = None
 
 
 @dataclass
@@ -82,3 +87,4 @@ class RankedJob:
     score_notes: list[str] = field(default_factory=list)
     llm_summary: str | None = None
     llm_fit: str | None = None
+    hire_speed: int = 0

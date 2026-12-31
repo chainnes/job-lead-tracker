@@ -1,32 +1,29 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 from job_lead_tracker.leads import merge_leads
 
-NOW = datetime(2026, 12, 29, tzinfo=UTC)
+NOW = datetime(2026, 12, 31, tzinfo=UTC)
 
 
-def lead(lead_id, title="AI Engineer", **extra):
-    return {"id": lead_id, "title": title, "company": "Acme", "score": 10, **extra}
+def lead(lead_id, score=10):
+    return {"id": lead_id, "title": "AI Automation Engineer", "company": "Acme", "score": score}
 
 
-def test_earlier_leads_survive_an_empty_day():
-    first = merge_leads({}, {"matches": [lead("a:1")], "review": []}, now=NOW)
-    second = merge_leads(first, {"matches": [], "review": []}, now=NOW + timedelta(days=1))
-    assert [item["id"] for item in second["matches"]] == ["a:1"]
+def test_only_current_leads_are_kept():
+    previous = {"generated_at": "2026-12-30T00:00:00+00:00", "matches": [lead("gone"), lead("still")]}
+    merged = merge_leads(previous, {"matches": [lead("still"), lead("new")], "review": []}, now=NOW)
+    ids = {item["id"] for item in merged["matches"]}
+    assert ids == {"still", "new"}
 
 
-def test_known_lead_keeps_its_id_date_and_summary():
-    first = merge_leads({}, {"matches": [lead("a:1", llm_summary="Good fit")]}, now=NOW)
-    second = merge_leads(first, {"review": [lead("b:9")]}, now=NOW + timedelta(days=2))
-    assert second["matches"] == []
-    kept = second["review"][0]
-    assert kept["id"] == "a:1"
-    assert kept["collected_at"] == NOW.isoformat()
-    assert kept["llm_summary"] == "Good fit"
+def test_first_seen_date_is_preserved():
+    previous = {"matches": [dict(lead("a"), collected_at="2026-12-20T00:00:00+00:00")]}
+    merged = merge_leads(previous, {"matches": [lead("a")]}, now=NOW)
+    assert merged["matches"][0]["collected_at"] == "2026-12-20T00:00:00+00:00"
 
 
-def test_old_and_excess_leads_are_pruned():
-    old = {"generated_at": (NOW - timedelta(days=100)).isoformat(), "matches": [lead("old")]}
-    current = {"matches": [lead("n1", "One", score=5), lead("n2", "Two", score=50)]}
-    merged = merge_leads(old, current, now=NOW, retention_days=90, max_leads=1)
-    assert [item["id"] for item in merged["matches"]] == ["n2"]
+def test_max_leads_keeps_highest_scores():
+    current = {"matches": [lead("low", 5), lead("high", 90)], "review": [lead("mid", 50)]}
+    merged = merge_leads({}, current, now=NOW, max_leads=2)
+    kept = [item["id"] for item in merged["matches"] + merged["review"]]
+    assert kept == ["high", "mid"]

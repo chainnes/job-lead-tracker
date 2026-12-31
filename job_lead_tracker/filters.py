@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from job_lead_tracker.location import classify_location, classify_workplace
+from job_lead_tracker.classify import contract_type, mentions_dollar, pay_details
+from job_lead_tracker.location import classify_location, classify_workplace, eligibility_kind
 from job_lead_tracker.models import FilterDecision, Job
 from job_lead_tracker.schedule import classify_schedule
 from job_lead_tracker.textutil import contains_phrase, strip_html
@@ -39,7 +40,13 @@ def evaluate_job(job: Job, preferences: dict[str, Any]) -> FilterDecision:
         )
 
     schedule_status, schedule_label = classify_schedule(job, preferences)
-    if schedule_status == "too_late":
+    schedule_cfg = preferences.get("schedule") or {}
+    rejected_schedules = {"too_late"}
+    if schedule_cfg.get("exclude_night_shift", False):
+        rejected_schedules.add("overnight")
+    if schedule_cfg.get("exclude_required_overlap", False):
+        rejected_schedules.add("overlap")
+    if schedule_status in rejected_schedules:
         return FilterDecision(
             status="reject",
             reasons=[schedule_label],
@@ -48,37 +55,50 @@ def evaluate_job(job: Job, preferences: dict[str, Any]) -> FilterDecision:
             schedule_label=schedule_label,
         )
 
+    employment = preferences.get("employment_types") or {}
+    kind = contract_type(job)
+    allowed = employment.get("allow")
+    if allowed and kind in set(employment.get("exclude") or []):
+        return FilterDecision(status="reject", reasons=[f"Employment type not accepted ({kind.replace('_', ' ')})"], contract_type=kind)
+    if allowed and kind != "unknown" and kind not in set(allowed):
+        return FilterDecision(status="reject", reasons=[f"Employment type not accepted ({kind})"], contract_type=kind)
+
     compensation = preferences.get("compensation") or {}
+    currency, hourly, monthly = pay_details(job, preferences)
+    eligibility = eligibility_kind(job, preferences)
+    common = dict(
+        location_status=location_status,
+        schedule_status=schedule_status,
+        schedule_label=schedule_label,
+        contract_type=kind,
+        eligibility=eligibility,
+        pay_currency=currency,
+        pay_hourly_usd=hourly,
+        pay_monthly_usd=monthly,
+    )
     if compensation.get("exclude_local_currency") and _php_only(job, compensation):
-        return FilterDecision(status="reject", reasons=["Local PHP pay is excluded by config"])
+        return FilterDecision(status="reject", reasons=["Local PHP pay is excluded"], **common)
+    dollars = {str(c).upper() for c in compensation.get("preferred_currencies") or []}
+    if compensation.get("exclude_non_dollar_currency") and currency and currency not in dollars and not mentions_dollar(job, preferences):
+        return FilterDecision(status="reject", reasons=[f"Pay is not in a dollar currency ({currency})"], **common)
 
     review_reasons: list[str] = []
     if workplace == "unknown":
         review_reasons.append("Remote status is unclear")
     if location_status == "unknown":
         review_reasons.append("Location eligibility is unclear")
-    if schedule_status in {"unknown", "overnight"}:
+    if schedule_status in {"unknown", "overnight", "overlap"}:
         review_reasons.append(schedule_label)
+    if allowed and kind == "unknown" and employment.get("unknown", "review") == "review":
+        review_reasons.append("Contract type is not stated")
     if duty_status == "review":
         review_reasons.append(duty_reason)
 
     if review_reasons:
-        return FilterDecision(
-            status="review",
-            reasons=review_reasons,
-            location_status=location_status,
-            schedule_status=schedule_status,
-            schedule_label=schedule_label,
-        )
+        return FilterDecision(status="review", reasons=review_reasons, **common)
 
     reasons.append("Passed remote, location, title, and schedule checks")
-    return FilterDecision(
-        status="match",
-        reasons=reasons,
-        location_status=location_status,
-        schedule_status=schedule_status,
-        schedule_label=schedule_label,
-    )
+    return FilterDecision(status="match", reasons=reasons, **common)
 
 
 def matching_include(title: str, preferences: dict[str, Any]) -> str | None:

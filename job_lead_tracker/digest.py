@@ -7,6 +7,7 @@ from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from job_lead_tracker.classify import category
 from job_lead_tracker.models import RankedJob, SourceResult
 from job_lead_tracker.textutil import format_salary
 
@@ -18,12 +19,13 @@ def render_digest(
     review: list[RankedJob],
     source_results: list[SourceResult],
     generated_at: datetime | None = None,
+    site_url: str = "https://job-lead-tracker.pages.dev",
 ) -> tuple[str, str, str]:
     generated_at = generated_at or datetime.now(tz=MANILA)
     local_stamp = generated_at.astimezone(MANILA).strftime("%A, %d %B %Y %H:%M PHT")
     subject = f"Job leads for {generated_at.astimezone(MANILA).strftime('%d %b %Y')}: {len(matches)} matches"
-    html_body = _render_html(matches, review, source_results, local_stamp)
-    text_body = _render_text(matches, review, source_results, local_stamp)
+    html_body = _render_html(matches, review, source_results, local_stamp, site_url)
+    text_body = _render_text(matches, review, source_results, local_stamp, site_url)
     return subject, html_body, text_body
 
 
@@ -52,7 +54,30 @@ def job_to_record(item: RankedJob) -> dict[str, Any]:
         "posted_at": job.posted_at.isoformat() if job.posted_at else None,
         "llm_summary": item.llm_summary,
         "llm_fit": item.llm_fit,
+        "category": category(job),
+        "contract_type": item.decision.contract_type,
+        "eligibility": item.decision.eligibility,
+        "schedule_kind": schedule_kind(item.decision.schedule_status),
+        "pay_currency": item.decision.pay_currency,
+        "pay_hourly_usd": item.decision.pay_hourly_usd,
+        "pay_monthly_usd": item.decision.pay_monthly_usd,
+        "hire_speed": item.hire_speed,
+        "closes_at": _iso(job.extra.get("closes_at")),
     }
+
+
+def schedule_kind(status: str) -> str:
+    if status == "confirmed":
+        return "morning"
+    if status == "flexible":
+        return "async"
+    if status in {"overnight", "too_late", "overlap"}:
+        return "other"
+    return "unknown"
+
+
+def _iso(value: object) -> str | None:
+    return value.isoformat() if hasattr(value, "isoformat") else None
 
 
 def _render_html(
@@ -60,8 +85,10 @@ def _render_html(
     review: list[RankedJob],
     source_results: list[SourceResult],
     local_stamp: str,
+    site_url: str,
 ) -> str:
     failures = [result for result in source_results if result.error]
+    link = html.escape(_filtered_link(site_url))
     parts = [
         "<!DOCTYPE html>",
         '<html lang="en"><head><meta charset="utf-8">',
@@ -69,7 +96,8 @@ def _render_html(
         '<body style="margin:0;padding:0;background:#f4f1ea;color:#1f2933;font-family:Georgia,serif;">',
         '<div style="max-width:720px;margin:0 auto;padding:24px 16px;">',
         '<h1 style="font-size:28px;margin:0 0 8px;">Daily job leads</h1>',
-        f'<p style="margin:0 0 20px;color:#52606d;">{html.escape(local_stamp)}</p>',
+        f'<p style="margin:0 0 8px;color:#52606d;">{html.escape(local_stamp)}</p>',
+        f'<p style="margin:0 0 20px;"><a href="{link}" style="color:#0f6e56;">Open these leads on the dashboard</a></p>',
         _section_html("Matches", matches, "#0f6e56"),
         _section_html("Needs review", review, "#b45309"),
         _failures_html(failures),
@@ -143,8 +171,9 @@ def _render_text(
     review: list[RankedJob],
     source_results: list[SourceResult],
     local_stamp: str,
+    site_url: str,
 ) -> str:
-    lines = [f"Daily job leads — {local_stamp}", ""]
+    lines = [f"Daily job leads — {local_stamp}", f"Dashboard: {_filtered_link(site_url)}", ""]
     lines.extend(_section_text("Matches", matches))
     lines.extend(_section_text("Needs review", review))
     failures = [result for result in source_results if result.error]
@@ -172,6 +201,12 @@ def _section_text(title: str, jobs: list[RankedJob]) -> list[str]:
         lines.append(job.url)
         lines.append("")
     return lines
+
+
+def _filtered_link(site_url: str) -> str:
+    # Opens the public page with the recommended default filters applied.
+    query = "contract=contract,part_time,freelance&eligibility=ph,worldwide&shift=morning,async&pay=dollar_or_unstated&minScore=40&sort=score"
+    return f"{site_url.rstrip('/')}/?{query}"
 
 
 def _safe_url(url: str) -> str:

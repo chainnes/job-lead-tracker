@@ -63,6 +63,20 @@ NIGHT_PATTERNS = (
     r"\bovernight\b",
     r"\bgateway shift\b",
 )
+OVERLAP_PATTERNS = (
+    r"\boverlap(?:ping)? (?:with )?(?:us|u\.s\.|est|pst|eastern|pacific|european|eu|uk|cet)\b",
+    r"\b(?:us|u\.s\.|est|pst|eastern|pacific|eu|uk|cet) (?:business |working )?hours overlap\b",
+    r"\bmust (?:be available|work|overlap)[^.]{0,40}\b(?:est|pst|cst|eastern|pacific|us hours|eu hours|uk hours)\b",
+    r"\brequired overlap\b",
+)
+OUTPUT_PATTERNS = (
+    r"\boutput[- ]based\b",
+    r"\bresults[- ]based\b",
+    r"\bself[- ]chosen hours\b",
+    r"\bset your own hours\b",
+    r"\bwork whenever\b",
+    r"\byour own schedule\b",
+)
 US_HOURS_PATTERNS = (
     r"\bus business hours\b",
     r"\bu\.s\. business hours\b",
@@ -98,11 +112,15 @@ def classify_schedule(job: Job, preferences: dict[str, Any]) -> tuple[str, str]:
 
     if schedule_cfg.get("accept_async", True) and _matches_any(text, ASYNC_PATTERNS):
         return "flexible", "Asynchronous / flexible hours"
-    if schedule_cfg.get("accept_flexible", True) and _matches_any(text, FLEXIBLE_PATTERNS):
-        return "flexible", "Flexible hours"
+    if schedule_cfg.get("accept_flexible", True) and (
+        _matches_any(text, FLEXIBLE_PATTERNS) or _matches_any(text, OUTPUT_PATTERNS)
+    ):
+        return "flexible", "Flexible, output-based, or self-chosen hours"
 
     if _matches_any(text, NIGHT_PATTERNS):
         return "overnight", "Overnight or night shift"
+    if schedule_cfg.get("exclude_required_overlap", False) and _matches_any(text, OVERLAP_PATTERNS):
+        return "overlap", "Requires US or EU overlap hours"
 
     start = _extract_start(text)
     if start is None and _matches_any(text, US_HOURS_PATTERNS):

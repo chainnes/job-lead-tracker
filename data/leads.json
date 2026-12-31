@@ -1,124 +1,48 @@
 {
-  "generated_at": "2026-12-29T02:36:37+00:00",
   "emailed": false,
   "matches": [
     {
-      "id": "himalayas:https://himalayas.app/companies/we-assist-io/jobs/ai-automation-engineer-p3",
+      "id": "himalayas:https://himalayas.app/companies/lifted-an-upwork-company/jobs/143508-senior-salesforce-ai-integration-engineer-architect-agentforce-ape",
       "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/we-assist-io/jobs/ai-automation-engineer-p3",
-      "title": "AI Automation Engineer (P3)",
-      "company": "We Assist.io",
-      "url": "https://himalayas.app/companies/we-assist-io/jobs/ai-automation-engineer-p3?utm_source=api",
-      "location": "Philippines",
-      "employment_type": "Full Time",
+      "source_id": "https://himalayas.app/companies/lifted-an-upwork-company/jobs/143508-senior-salesforce-ai-integration-engineer-architect-agentforce-ape",
+      "title": "#143508 - Senior Salesforce AI Integration Engineer / Architect (Agentforce, Ape",
+      "company": "Lifted (an Upwork Company)",
+      "url": "https://himalayas.app/companies/lifted-an-upwork-company/jobs/143508-senior-salesforce-ai-integration-engineer-architect-agentforce-ape?utm_source=api",
+      "location": "Afghanistan, Albania, Algeria, American Samoa, Andorra, Angola, Anguilla, Antarctica, Antigua and Barbuda, Argentina, Armenia, Aruba, Australia, Austria, Azerbaijan, Bahamas, Bahrain, Bangladesh, Barbados, Belarus, Belgium, Belize, Benin, Bermuda, Bhutan, Bolivia, Bonaire, Sint Eustatius and Saba, Bosnia and Herzegovina, Botswana, Bouvet Island, Brazil, British Indian Ocean Territory, Brunei Darussalam, Bulgaria, Burkina Faso, Burundi, Cabo Verde, Cambodia, Cameroon, Cayman Islands, Central African Republic, Chad, Chile, China, Christmas Island, Cocos (Keeling) Islands, Colombia, Comoros, Congo, Congo, The Democratic Republic of the, Cook Islands, Costa Rica, Croatia, Cuba, Cura\u00e7ao, Cyprus, Czechia, C\u00f4te d'Ivoire, Denmark, Djibouti, Dominica, Dominican Republic, Ecuador, Egypt, El Salvador, Equatorial Guinea, Eritrea, Estonia, Eswatini, Ethiopia, Falkland Islands (Malvinas), Faroe Islands, Fiji, Finland, France, French Guiana, French Polynesia, French Southern Territories, Gabon, Gambia, Georgia, Germany, Ghana, Gibraltar, Greece, Greenland, Grenada, Guadeloupe, Guam, Guatemala, Guernsey, Guinea, Guinea-Bissau, Guyana, Haiti, Heard Island and McDonald Islands, Holy See (Vatican City State), Honduras, Hong Kong, Hungary, Iceland, India, Indonesia, Iran, Iraq, Ireland, Isle of Man, Israel, Italy, Jamaica, Japan, Jersey, Jordan, Kazakhstan, Kenya, Kiribati, Kosovo, Kuwait, Kyrgyzstan, Lao People's Democratic Republic, Latvia, Lebanon, Lesotho, Liberia, Libya, Liechtenstein, Lithuania, Luxembourg, Macao, Madagascar, Malawi, Malaysia, Maldives, Mali, Malta, Marshall Islands, Martinique, Mauritania, Mauritius, Mayotte, Mexico, Micronesia, Federated States of, Moldova, Monaco, Mongolia, Montenegro, Montserrat, Morocco, Mozambique, Myanmar, Namibia, Nauru, Nepal, Netherlands, New Caledonia, New Zealand, Nicaragua, Niger, Nigeria, Niue, Norfolk Island, North Macedonia, Northern Mariana Islands, Norway, Oman, Pakistan, Palau, Palestine, State of, Panama, Papua New Guinea, Paraguay, Peru, Philippines, Pitcairn, Poland, Portugal, Puerto Rico, Qatar, Romania, Russian Federation, Rwanda, R\u00e9union, Saint Barth\u00e9lemy, Saint Helena, Ascension and Tristan da Cunha, Saint Kitts and Nevis, Saint Lucia, Saint Martin (French part), Saint Pierre and Miquelon, Saint Vincent and the Grenadines, Samoa, San Marino, Sao Tome and Principe, Saudi Arabia, Senegal, Serbia, Seychelles, Sierra Leone, Singapore, Sint Maarten (Dutch part), Slovakia, Slovenia, Solomon Islands, Somalia, South Africa, South Georgia and the South Sandwich Islands, South Korea, South Sudan, Spain, Sri Lanka, Sudan, Suriname, Svalbard and Jan Mayen, Sweden, Switzerland, Syrian Arab Republic, Taiwan, Tajikistan, Tanzania, Thailand, Timor-Leste, Togo, Tokelau, Tonga, Trinidad and Tobago, Tunisia, Turkey, Turkmenistan, Turks and Caicos Islands, Tuvalu, Uganda, Ukraine, United Arab Emirates, United Kingdom, United States, United States Minor Outlying Islands, Uruguay, Uzbekistan, Vanuatu, Venezuela, Vietnam, Virgin Islands, British, Virgin Islands, U.S., Wallis and Futuna, Western Sahara, Yemen, Zambia, Zimbabwe, \u00c5land Islands",
+      "employment_type": "Contractor",
       "salary": "Salary not listed",
       "salary_currency": null,
-      "schedule": "Starts around 07:00 PHT (6:00 PM ET)",
+      "schedule": "Asynchronous / flexible hours",
       "status_bucket": "match",
-      "score": 55,
+      "score": 60,
       "score_notes": [
         "+20 synonym title match",
         "+10 Philippines listed",
         "+15 confirmed schedule",
-        "+10 climate or social-good keywords"
+        "+10 climate or social-good keywords",
+        "+5 contract role"
       ],
       "reasons": [
         "Passed remote, location, title, and schedule checks"
       ],
-      "excerpt": "Hiring: Full-Time AI Automation Engineer (Voice AI & Middleware Integration) - Remote \ud83d\ude80 About the Client \ud83d\ude80 \ud83e\udd16 AI voice employees for the trades\u2013 Delivers 24/7 AI voice agents that answer calls and texts, capture qualified leads, and book jobs for home-service contractors.",
+      "excerpt": "We are seeking a highly skilled, hands-on engineer to drive the next generation of an enterprise automation ecosystem, bridging internal data architectures with Salesforce's advanced agentic capabilities.",
       "attribution": "Himalayas",
-      "posted_at": "2026-11-13T04:24:24+00:00",
+      "posted_at": "2026-12-06T11:13:33+00:00",
       "llm_summary": null,
-      "llm_fit": null
-    },
-    {
-      "id": "himalayas:https://himalayas.app/companies/we-assist-io/jobs/ai-automation-engineer-voice-ai-middleware-integration-pod-4",
-      "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/we-assist-io/jobs/ai-automation-engineer-voice-ai-middleware-integration-pod-4",
-      "title": "AI Automation Engineer (Voice AI & Middleware Integration) - Pod 4",
-      "company": "We Assist.io",
-      "url": "https://himalayas.app/companies/we-assist-io/jobs/ai-automation-engineer-voice-ai-middleware-integration-pod-4?utm_source=api",
-      "location": "Argentina, Colombia, Philippines",
-      "employment_type": "Full Time",
-      "salary": "Salary not listed",
-      "salary_currency": null,
-      "schedule": "Starts around 07:00 PHT (6:00 PM ET)",
-      "status_bucket": "match",
-      "score": 55,
-      "score_notes": [
-        "+20 synonym title match",
-        "+10 Philippines listed",
-        "+15 confirmed schedule",
-        "+10 climate or social-good keywords"
-      ],
-      "reasons": [
-        "Passed remote, location, title, and schedule checks"
-      ],
-      "excerpt": "Hiring: Full-Time AI Automation Engineer (Voice AI & Middleware Integration) - Remote \ud83d\ude80 About the Client \ud83d\ude80 \ud83e\udd16 AI voice employees for the trades\u2013 Delivers 24/7 AI voice agents that answer calls and texts, capture qualified leads, and book jobs for home-service contractors.",
-      "attribution": "Himalayas",
-      "posted_at": "2026-11-12T19:04:13+00:00",
-      "llm_summary": null,
-      "llm_fit": null
-    },
-    {
-      "id": "himalayas:https://himalayas.app/companies/offshore-247-pty-ltd/jobs/ai-engineer-langgraph-and-rag",
-      "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/offshore-247-pty-ltd/jobs/ai-engineer-langgraph-and-rag",
-      "title": "AI Engineer | LangGraph and RAG",
-      "company": "Offshore 247 Pty Ltd",
-      "url": "https://himalayas.app/companies/offshore-247-pty-ltd/jobs/ai-engineer-langgraph-and-rag?utm_source=api",
-      "location": "Philippines",
-      "employment_type": "Full Time",
-      "salary": "PHP 150,000\u2013160,000 / monthly",
-      "salary_currency": "PHP",
-      "schedule": "Starts around 07:00 PHT (7:00 AM)",
-      "status_bucket": "match",
-      "score": 40,
-      "score_notes": [
-        "+30 exact title match (AI Engineer)",
-        "-15 local currency only",
-        "+10 Philippines listed",
-        "+15 confirmed schedule"
-      ],
-      "reasons": [
-        "Passed remote, location, title, and schedule checks"
-      ],
-      "excerpt": "This is a remote position.  \u20b1150,000 to \u20b1160,000 per month | Full-time permanent | 100% work from home | 7:00 AM to 4:00 PM PHT You have put a LangGraph agent into a live product and kept it working for real users.",
-      "attribution": "Himalayas",
-      "posted_at": "2026-12-14T19:09:58+00:00",
-      "llm_summary": null,
-      "llm_fit": null
+      "llm_fit": null,
+      "category": "ai_automation",
+      "contract_type": "contract",
+      "eligibility": "ph",
+      "schedule_kind": "async",
+      "pay_currency": "",
+      "pay_hourly_usd": null,
+      "pay_monthly_usd": null,
+      "hire_speed": 55,
+      "closes_at": null,
+      "collected_at": "2026-12-31T08:01:24+00:00"
     }
   ],
   "review": [
-    {
-      "id": "himalayas:https://himalayas.app/companies/legalmatch-com/jobs/ai-engineer",
-      "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/legalmatch-com/jobs/ai-engineer",
-      "title": "AI Engineer",
-      "company": "LegalMatch.com",
-      "url": "https://himalayas.app/companies/legalmatch-com/jobs/ai-engineer?utm_source=api",
-      "location": "Philippines",
-      "employment_type": "Full Time",
-      "salary": "Salary not listed",
-      "salary_currency": "USD",
-      "schedule": "Schedule not listed",
-      "status_bucket": "review",
-      "score": 60,
-      "score_notes": [
-        "+30 exact title match (AI Engineer)",
-        "+20 preferred currency (USD)",
-        "+10 Philippines listed"
-      ],
-      "reasons": [
-        "Schedule not listed"
-      ],
-      "excerpt": "As an AI Engineer, you will build and implement practical AI-driven solutions that support LegalMatch\u2019s growth and operations.",
-      "attribution": "Himalayas",
-      "posted_at": "2026-11-19T16:39:06+00:00",
-      "llm_summary": null,
-      "llm_fit": null
-    },
     {
       "id": "himalayas:https://himalayas.app/companies/bambooworks/jobs/senior-ai-automation-engineer-n8n-make-python-javascript-3674596564",
       "source": "himalayas",
@@ -132,12 +56,13 @@
       "salary_currency": "USD",
       "schedule": "Schedule not listed",
       "status_bucket": "review",
-      "score": 60,
+      "score": 75,
       "score_notes": [
-        "+20 synonym title match",
+        "+30 exact title match (AI Automation Engineer)",
         "+20 preferred currency (USD)",
         "+10 Philippines listed",
-        "+10 climate or social-good keywords"
+        "+10 climate or social-good keywords",
+        "+5 contract role"
       ],
       "reasons": [
         "Schedule not listed"
@@ -146,120 +71,173 @@
       "attribution": "Himalayas",
       "posted_at": "2026-12-25T19:30:55+00:00",
       "llm_summary": null,
-      "llm_fit": null
+      "llm_fit": null,
+      "category": "ai_automation",
+      "contract_type": "contract",
+      "eligibility": "ph",
+      "schedule_kind": "unknown",
+      "pay_currency": "USD",
+      "pay_hourly_usd": 15.0,
+      "pay_monthly_usd": 2400.0,
+      "hire_speed": 90,
+      "closes_at": null,
+      "collected_at": "2026-12-29T02:36:37+00:00"
     },
     {
-      "id": "himalayas:https://himalayas.app/companies/scale-x-solutions/jobs/senior-geospatial-engineer-permanent-au-dayshift-remote-wfh-philippines",
+      "id": "himalayas:https://himalayas.app/companies/call-a-human/jobs/ai-engineer",
       "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/scale-x-solutions/jobs/senior-geospatial-engineer-permanent-au-dayshift-remote-wfh-philippines",
-      "title": "Senior Geospatial Engineer (Permanent AU Dayshift, Remote/WFH Philippines)",
-      "company": "Scale-X Solutions",
-      "url": "https://himalayas.app/companies/scale-x-solutions/jobs/senior-geospatial-engineer-permanent-au-dayshift-remote-wfh-philippines?utm_source=api",
-      "location": "Philippines",
-      "employment_type": "Full Time",
-      "salary": "AUD 15 / hourly",
-      "salary_currency": "AUD",
-      "schedule": "Schedule not listed",
-      "status_bucket": "review",
-      "score": 60,
-      "score_notes": [
-        "+20 synonym title match",
-        "+20 preferred currency (AUD)",
-        "+10 Philippines listed",
-        "+10 climate or social-good keywords"
-      ],
-      "reasons": [
-        "Schedule not listed"
-      ],
-      "excerpt": "Category: Engineering Location: PERMANENT AU DAYSHIFT, REMOTE/WFH PHILIPPINESPOSITION TITLE: SENIOR GEOSPATIAL ENGINEER / LiDAR & REMOTE SENSING SPECIALIST Type: FULL TIME Rate: 15 AUD/HR POSITION PURPOSE The Commercial Manager is responsible for leading the commercial function across the full project lifecycle \u2014 from bid strategy through to project close-out.",
-      "attribution": "Himalayas",
-      "posted_at": "2026-12-12T06:07:16+00:00",
-      "llm_summary": null,
-      "llm_fit": null
-    },
-    {
-      "id": "himalayas:https://himalayas.app/companies/urrly/jobs/ai-automation-engineer-remote-latam-philippines",
-      "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/urrly/jobs/ai-automation-engineer-remote-latam-philippines",
-      "title": "AI Automation Engineer (Remote \u2013 LATAM & Philippines)",
-      "company": "Urrly",
-      "url": "https://himalayas.app/companies/urrly/jobs/ai-automation-engineer-remote-latam-philippines?utm_source=api",
-      "location": "Anguilla, Antigua and Barbuda, Argentina, Aruba, Bahamas, Barbados, Belize, Bermuda, Bolivia, Bonaire, Sint Eustatius and Saba, Brazil, Cayman Islands, Chile, Colombia, Costa Rica, Cuba, Dominica, Dominican Republic, Ecuador, El Salvador, Falkland Islands (Malvinas), Grenada, Guatemala, Guyana, Haiti, Honduras, Jamaica, Mexico, Montserrat, Nicaragua, Panama, Paraguay, Peru, Philippines, Puerto Rico, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines, South Georgia and the South Sandwich Islands, Suriname, Trinidad and Tobago, Turks and Caicos Islands, Uruguay, Venezuela, Virgin Islands, British, Virgin Islands, U.S.",
-      "employment_type": "Full Time",
-      "salary": "USD 3,500\u20135,000 / monthly",
+      "source_id": "https://himalayas.app/companies/call-a-human/jobs/ai-engineer",
+      "title": "AI Engineer",
+      "company": "Call a Human",
+      "url": "https://himalayas.app/companies/call-a-human/jobs/ai-engineer?utm_source=api",
+      "location": "Worldwide",
+      "employment_type": "Contractor",
+      "salary": "USD 1,000\u201312,000 / monthly",
       "salary_currency": "USD",
       "schedule": "Schedule not listed",
       "status_bucket": "review",
-      "score": 50,
+      "score": 70,
       "score_notes": [
-        "+20 synonym title match",
+        "+30 exact title match (AI Engineer)",
         "+20 preferred currency (USD)",
-        "+10 Philippines listed"
+        "+10 climate or social-good keywords",
+        "+5 posted within 3 days",
+        "+5 contract role"
       ],
       "reasons": [
         "Schedule not listed"
       ],
-      "excerpt": "AI Automation Engineer (Remote \u2013 LATAM & Philippines) Join a fast-growing healthcare technology company as a hands-on AI-native builder focused on making real business workflows faster, clearer, and less manual.",
+      "excerpt": "Your friends are tired of hearing about what you built with Claude.",
       "attribution": "Himalayas",
-      "posted_at": "2026-12-16T19:33:13+00:00",
+      "posted_at": "2026-12-30T20:03:28+00:00",
       "llm_summary": null,
-      "llm_fit": null
+      "llm_fit": null,
+      "category": "ai_implementation",
+      "contract_type": "contract",
+      "eligibility": "worldwide",
+      "schedule_kind": "unknown",
+      "pay_currency": "USD",
+      "pay_hourly_usd": 75.0,
+      "pay_monthly_usd": 12000.0,
+      "hire_speed": 90,
+      "closes_at": null,
+      "collected_at": "2026-12-31T08:01:24+00:00"
     },
     {
-      "id": "himalayas:https://himalayas.app/companies/berry-virtual-medvirtual-ai-virtual/jobs/ai-implementation-specialist",
+      "id": "himalayas:https://himalayas.app/companies/the-agency-fund/jobs/ai-engineer",
       "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/berry-virtual-medvirtual-ai-virtual/jobs/ai-implementation-specialist",
-      "title": "AI Implementation Specialist",
-      "company": "Berry Virtual | MedVirtual | AI Virtual",
-      "url": "https://himalayas.app/companies/berry-virtual-medvirtual-ai-virtual/jobs/ai-implementation-specialist?utm_source=api",
-      "location": "Colombia, Honduras, India, Mexico, Philippines",
-      "employment_type": "Full Time",
+      "source_id": "https://himalayas.app/companies/the-agency-fund/jobs/ai-engineer",
+      "title": "AI Engineer",
+      "company": "The Agency Fund",
+      "url": "https://himalayas.app/companies/the-agency-fund/jobs/ai-engineer?utm_source=api",
+      "location": "Worldwide",
+      "employment_type": "Contractor",
+      "salary": "USD 89,000 / annual",
+      "salary_currency": "USD",
+      "schedule": "Schedule not listed",
+      "status_bucket": "review",
+      "score": 65,
+      "score_notes": [
+        "+30 exact title match (AI Engineer)",
+        "+20 preferred currency (USD)",
+        "+10 climate or social-good keywords",
+        "+5 contract role"
+      ],
+      "reasons": [
+        "Schedule not listed"
+      ],
+      "excerpt": "The Agency Fund is a nonprofit innovation lab working to expand human agency \u2014 the capability for individuals to navigate toward the future that they want.",
+      "attribution": "Himalayas",
+      "posted_at": "2026-11-27T16:56:23+00:00",
+      "llm_summary": null,
+      "llm_fit": null,
+      "category": "ai_implementation",
+      "contract_type": "contract",
+      "eligibility": "worldwide",
+      "schedule_kind": "unknown",
+      "pay_currency": "USD",
+      "pay_hourly_usd": 46.35,
+      "pay_monthly_usd": 7416.67,
+      "hire_speed": 50,
+      "closes_at": null,
+      "collected_at": "2026-12-31T08:01:24+00:00"
+    },
+    {
+      "id": "himalayas:https://himalayas.app/companies/freeup/jobs/ai-content-prompt-engineer-3682519795",
+      "source": "himalayas",
+      "source_id": "https://himalayas.app/companies/freeup/jobs/ai-content-prompt-engineer-3682519795",
+      "title": "AI Content & Prompt Engineer",
+      "company": "FreeUp",
+      "url": "https://himalayas.app/companies/freeup/jobs/ai-content-prompt-engineer-3682519795?utm_source=api",
+      "location": "Philippines",
+      "employment_type": "Contractor",
       "salary": "Salary not listed",
       "salary_currency": null,
       "schedule": "Schedule not listed",
       "status_bucket": "review",
-      "score": 50,
+      "score": 45,
       "score_notes": [
-        "+30 exact title match (AI Implementation Specialist)",
+        "+20 synonym title match",
         "+10 Philippines listed",
-        "+10 climate or social-good keywords"
+        "+10 climate or social-good keywords",
+        "+5 contract role"
       ],
       "reasons": [
         "Schedule not listed"
       ],
-      "excerpt": "Key Responsibilities: \u2022 Identify high-value AI and automation opportunities across the group's sites \u2022 Design and deploy practical AI solutions that improve accuracy, efficiency, and decision quality \u2022 Modernize processes across manufacturing, supply chain, finance, sales, and admin functions \u2022 Build a library of reusable AI tools, frameworks, and prompt assets \u2022 Improve underlying data quality an",
+      "excerpt": "Role Overview: We are looking for an AI Content & Prompt Engineer who can craft high-performing prompts and generate high-quality content using AI tools.",
       "attribution": "Himalayas",
-      "posted_at": "2026-11-28T08:55:19+00:00",
+      "posted_at": "2026-12-23T19:31:07+00:00",
       "llm_summary": null,
-      "llm_fit": null
+      "llm_fit": null,
+      "category": "ai_agents",
+      "contract_type": "contract",
+      "eligibility": "ph",
+      "schedule_kind": "unknown",
+      "pay_currency": "",
+      "pay_hourly_usd": null,
+      "pay_monthly_usd": null,
+      "hire_speed": 85,
+      "closes_at": null,
+      "collected_at": "2026-12-31T08:01:24+00:00"
     },
     {
-      "id": "himalayas:https://himalayas.app/companies/modern-it/jobs/senior-security-and-automation-engineer",
-      "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/modern-it/jobs/senior-security-and-automation-engineer",
-      "title": "Senior Security and Automation Engineer",
-      "company": "Modern IT",
-      "url": "https://himalayas.app/companies/modern-it/jobs/senior-security-and-automation-engineer?utm_source=api",
-      "location": "Canada, Colombia, Costa Rica, Mexico, Peru, Philippines",
-      "employment_type": "Full Time",
-      "salary": "USD 6,000\u20137,500 / monthly",
-      "salary_currency": "USD",
-      "schedule": "Overnight or night shift",
+      "id": "weworkremotely:https://weworkremotely.com/remote-jobs/a-team-senior-independent-ai-engineer-architect",
+      "source": "weworkremotely",
+      "source_id": "https://weworkremotely.com/remote-jobs/a-team-senior-independent-ai-engineer-architect",
+      "title": "Senior Independent AI Engineer / Architect",
+      "company": "A.Team",
+      "url": "https://weworkremotely.com/remote-jobs/a-team-senior-independent-ai-engineer-architect?utm_source=rss&utm_medium=feed&utm_campaign=remote-full-stack-programming-jobs",
+      "location": "Anywhere in the World",
+      "employment_type": "Contract",
+      "salary": "Salary not listed",
+      "salary_currency": null,
+      "schedule": "Schedule not listed",
       "status_bucket": "review",
-      "score": 50,
+      "score": 45,
       "score_notes": [
-        "+20 synonym title match",
-        "+20 preferred currency (USD)",
-        "+10 Philippines listed"
+        "+30 exact title match (AI Engineer)",
+        "+10 climate or social-good keywords",
+        "+5 contract role"
       ],
       "reasons": [
-        "Overnight or night shift"
+        "Schedule not listed"
       ],
-      "excerpt": "Remote \u00b7 Full time \u00b7 USD 6,000\u20137,500 per month (USD 72,000\u201390,000 annually), based on experience and demonstrated capability.",
-      "attribution": "Himalayas",
-      "posted_at": "2026-12-14T22:58:05+00:00",
+      "excerpt": "Headquarters: NYC and TLV URL: http://a.team/ai-jobs?utm_source=wwr&utm_medium=post&utm_campaign=wwrai Senior Independent AI Engineer / Architect Remote | Americas, Europe, or Israel Most AI engineers can find work. Finding work worth doing is harder. A.Team is an invite-only net",
+      "attribution": "We Work Remotely",
+      "posted_at": "2024-06-16T18:08:52+00:00",
       "llm_summary": null,
-      "llm_fit": null
+      "llm_fit": null,
+      "category": "ai_implementation",
+      "contract_type": "contract",
+      "eligibility": "worldwide",
+      "schedule_kind": "unknown",
+      "pay_currency": "",
+      "pay_hourly_usd": null,
+      "pay_monthly_usd": null,
+      "hire_speed": 45,
+      "closes_at": null,
+      "collected_at": "2026-12-29T02:36:37+00:00"
     },
     {
       "id": "himalayas:https://himalayas.app/companies/freeup/jobs/ai-automation-specialist-4887026010",
@@ -276,208 +254,67 @@
       "status_bucket": "review",
       "score": 40,
       "score_notes": [
-        "+30 exact title match (AI Automation Specialist)",
-        "+10 Philippines listed"
+        "+20 synonym title match",
+        "+10 Philippines listed",
+        "+10 climate or social-good keywords"
       ],
       "reasons": [
-        "Schedule not listed"
+        "Schedule not listed",
+        "Contract type is not stated"
       ],
       "excerpt": "Role Overview: We are looking for an AI Automation Specialist who can design, build, and optimize automated workflows using AI tools.",
       "attribution": "Himalayas",
       "posted_at": "2026-12-23T19:31:07+00:00",
       "llm_summary": null,
-      "llm_fit": null
+      "llm_fit": null,
+      "category": "ai_automation",
+      "contract_type": "unknown",
+      "eligibility": "ph",
+      "schedule_kind": "unknown",
+      "pay_currency": "",
+      "pay_hourly_usd": null,
+      "pay_monthly_usd": null,
+      "hire_speed": 70,
+      "closes_at": null,
+      "collected_at": "2026-12-29T02:36:37+00:00"
     },
     {
-      "id": "himalayas:https://himalayas.app/companies/berry-virtual-medvirtual-ai-virtual/jobs/ai-implementation-specialist-marketing-automation-crm-integrations",
+      "id": "himalayas:https://himalayas.app/companies/scopic/jobs/remote-machine-learning-engineer",
       "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/berry-virtual-medvirtual-ai-virtual/jobs/ai-implementation-specialist-marketing-automation-crm-integrations",
-      "title": "AI Implementation Specialist - Marketing Automation & CRM Integrations",
-      "company": "Berry Virtual | MedVirtual | AI Virtual",
-      "url": "https://himalayas.app/companies/berry-virtual-medvirtual-ai-virtual/jobs/ai-implementation-specialist-marketing-automation-crm-integrations?utm_source=api",
-      "location": "Colombia, Honduras, India, Mexico, Philippines",
-      "employment_type": "Full Time",
+      "source_id": "https://himalayas.app/companies/scopic/jobs/remote-machine-learning-engineer",
+      "title": "Remote Machine Learning Engineer",
+      "company": "Scopic",
+      "url": "https://himalayas.app/companies/scopic/jobs/remote-machine-learning-engineer?utm_source=api",
+      "location": "Worldwide",
+      "employment_type": "Contractor",
       "salary": "Salary not listed",
       "salary_currency": null,
-      "schedule": "Schedule not listed",
-      "status_bucket": "review",
-      "score": 40,
-      "score_notes": [
-        "+30 exact title match (AI Implementation Specialist)",
-        "+10 Philippines listed"
-      ],
-      "reasons": [
-        "Schedule not listed"
-      ],
-      "excerpt": "We are seeking a hands-on AI Implementation Specialist with strong technical experience in workflow automation, API integrations, CRM systems, and marketing data infrastructure.",
-      "attribution": "Himalayas",
-      "posted_at": "2026-11-28T08:06:29+00:00",
-      "llm_summary": null,
-      "llm_fit": null
-    },
-    {
-      "id": "himalayas:https://himalayas.app/companies/bjak/jobs/applied-ai-engineer-8764635135",
-      "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/bjak/jobs/applied-ai-engineer-8764635135",
-      "title": "Applied AI Engineer",
-      "company": "Bjak",
-      "url": "https://himalayas.app/companies/bjak/jobs/applied-ai-engineer-8764635135?utm_source=api",
-      "location": "Philippines",
-      "employment_type": "Full Time",
-      "salary": "Salary not listed",
-      "salary_currency": null,
-      "schedule": "Schedule not listed",
-      "status_bucket": "review",
-      "score": 40,
-      "score_notes": [
-        "+30 exact title match (AI Engineer)",
-        "+10 Philippines listed"
-      ],
-      "reasons": [
-        "Schedule not listed"
-      ],
-      "excerpt": "About BJAK The original mission of BJAK is we believe people deserve smarter ways to plan, save and grow their money.",
-      "attribution": "Himalayas",
-      "posted_at": "2026-11-20T03:43:32+00:00",
-      "llm_summary": null,
-      "llm_fit": null
-    },
-    {
-      "id": "himalayas:https://himalayas.app/companies/bjak/jobs/applied-ai-engineer-ai-finance-agent-9533607423",
-      "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/bjak/jobs/applied-ai-engineer-ai-finance-agent-9533607423",
-      "title": "Applied AI Engineer - AI Finance Agent",
-      "company": "Bjak",
-      "url": "https://himalayas.app/companies/bjak/jobs/applied-ai-engineer-ai-finance-agent-9533607423?utm_source=api",
-      "location": "Philippines",
-      "employment_type": "Full Time",
-      "salary": "Salary not listed",
-      "salary_currency": null,
-      "schedule": "Schedule not listed",
-      "status_bucket": "review",
-      "score": 40,
-      "score_notes": [
-        "+30 exact title match (AI Engineer)",
-        "+10 Philippines listed"
-      ],
-      "reasons": [
-        "Schedule not listed"
-      ],
-      "excerpt": "About BJAK The original mission of BJAK is we believe people deserve smarter ways to plan, save and grow their money.",
-      "attribution": "Himalayas",
-      "posted_at": "2026-11-20T01:44:27+00:00",
-      "llm_summary": null,
-      "llm_fit": null
-    },
-    {
-      "id": "himalayas:https://himalayas.app/companies/propeller/jobs/geospatial-specialist",
-      "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/propeller/jobs/geospatial-specialist",
-      "title": "Geospatial Specialist",
-      "company": "Propeller",
-      "url": "https://himalayas.app/companies/propeller/jobs/geospatial-specialist?utm_source=api",
-      "location": "Philippines",
-      "employment_type": "Full Time",
-      "salary": "Salary not listed",
-      "salary_currency": null,
-      "schedule": "Schedule not listed",
-      "status_bucket": "review",
-      "score": 40,
-      "score_notes": [
-        "+20 synonym title match",
-        "+10 Philippines listed",
-        "+10 climate or social-good keywords"
-      ],
-      "reasons": [
-        "Schedule not listed"
-      ],
-      "excerpt": "About Propeller is on a mission to take the guesswork out of moving dirt - reducing wasted fuel, time, and money.",
-      "attribution": "Himalayas",
-      "posted_at": "2026-11-19T16:47:47+00:00",
-      "llm_summary": null,
-      "llm_fit": null
-    },
-    {
-      "id": "himalayas:https://himalayas.app/companies/sma-support-services/jobs/ai-implementation-specialist",
-      "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/sma-support-services/jobs/ai-implementation-specialist",
-      "title": "AI Implementation Specialist",
-      "company": "SMA Support Services",
-      "url": "https://himalayas.app/companies/sma-support-services/jobs/ai-implementation-specialist?utm_source=api",
-      "location": "Philippines",
-      "employment_type": "Full Time",
-      "salary": "PHP 60,000 / monthly",
-      "salary_currency": "PHP",
       "schedule": "Schedule not listed",
       "status_bucket": "review",
       "score": 35,
       "score_notes": [
-        "+30 exact title match (AI Implementation Specialist)",
-        "-15 local currency only",
-        "+10 Philippines listed",
-        "+10 climate or social-good keywords"
-      ],
-      "reasons": [
-        "Schedule not listed"
-      ],
-      "excerpt": "Build your career with SMA Support Services!  We are a dynamic Business Process Outsourcing (BPO) company connecting talent with top-tier U.",
-      "attribution": "Himalayas",
-      "posted_at": "2026-12-20T19:35:32+00:00",
-      "llm_summary": null,
-      "llm_fit": null
-    },
-    {
-      "id": "himalayas:https://himalayas.app/companies/pm-consulting/jobs/application-automation-engineer-rpa-automation-anywhere-uipath-blueprism-9825005200",
-      "source": "himalayas",
-      "source_id": "https://himalayas.app/companies/pm-consulting/jobs/application-automation-engineer-rpa-automation-anywhere-uipath-blueprism-9825005200",
-      "title": "Application Automation Engineer (RPA) \u2013 Automation Anywhere/UiPath/BluePrism",
-      "company": "PM Consulting",
-      "url": "https://himalayas.app/companies/pm-consulting/jobs/application-automation-engineer-rpa-automation-anywhere-uipath-blueprism-9825005200?utm_source=api",
-      "location": "Philippines",
-      "employment_type": "Full Time",
-      "salary": "Salary not listed",
-      "salary_currency": null,
-      "schedule": "Schedule not listed",
-      "status_bucket": "review",
-      "score": 30,
-      "score_notes": [
         "+20 synonym title match",
-        "+10 Philippines listed"
+        "+10 climate or social-good keywords",
+        "+5 contract role"
       ],
       "reasons": [
         "Schedule not listed"
       ],
-      "excerpt": "Role Overview We are seeking an experienced Application Automation Engineer specializing in Robotic Process Automation (RPA) to design, develop, and enhance automation solutions that improve business efficiency and operational performance.",
+      "excerpt": "Category: IT Services Location: Are you a Machine Learning Engineer who builds production AI systems in Python and TypeScript, from LLM-powered agents to custom deep learning models, and ships them on the cloud?",
       "attribution": "Himalayas",
-      "posted_at": "2026-12-16T19:31:22+00:00",
+      "posted_at": "2026-12-17T05:25:06+00:00",
       "llm_summary": null,
-      "llm_fit": null
-    },
-    {
-      "id": "weworkremotely:https://weworkremotely.com/remote-jobs/a-team-senior-independent-ai-engineer-architect",
-      "source": "weworkremotely",
-      "source_id": "https://weworkremotely.com/remote-jobs/a-team-senior-independent-ai-engineer-architect",
-      "title": "Senior Independent AI Engineer / Architect",
-      "company": "A.Team",
-      "url": "https://weworkremotely.com/remote-jobs/a-team-senior-independent-ai-engineer-architect?utm_source=rss&utm_medium=feed&utm_campaign=remote-full-stack-programming-jobs",
-      "location": "Anywhere in the World",
-      "employment_type": "Contract",
-      "salary": "Salary not listed",
-      "salary_currency": null,
-      "schedule": "Schedule not listed",
-      "status_bucket": "review",
-      "score": 30,
-      "score_notes": [
-        "+30 exact title match (AI Engineer)"
-      ],
-      "reasons": [
-        "Schedule not listed"
-      ],
-      "excerpt": "Headquarters: NYC and TLV URL: http://a.team/ai-jobs?utm_source=wwr&utm_medium=post&utm_campaign=wwrai Senior Independent AI Engineer / Architect Remote | Americas, Europe, or Israel Most AI engineers can find work. Finding work worth doing is harder. A.Team is an invite-only net",
-      "attribution": "We Work Remotely",
-      "posted_at": "2024-06-16T18:08:52+00:00",
-      "llm_summary": null,
-      "llm_fit": null
+      "llm_fit": null,
+      "category": "ai_implementation",
+      "contract_type": "contract",
+      "eligibility": "worldwide",
+      "schedule_kind": "unknown",
+      "pay_currency": "",
+      "pay_hourly_usd": null,
+      "pay_monthly_usd": null,
+      "hire_speed": 60,
+      "closes_at": null,
+      "collected_at": "2026-12-31T08:01:24+00:00"
     }
   ],
   "sources": [
@@ -518,14 +355,14 @@
     },
     {
       "name": "himalayas",
-      "count": 224,
+      "count": 248,
       "error": null,
       "skipped": false,
       "skip_reason": null
     },
     {
       "name": "jobicy",
-      "count": 131,
+      "count": 118,
       "error": null,
       "skipped": false,
       "skip_reason": null
@@ -553,7 +390,7 @@
     },
     {
       "name": "working_nomads",
-      "count": 34,
+      "count": 35,
       "error": null,
       "skipped": false,
       "skip_reason": null
@@ -572,5 +409,6 @@
       "skipped": false,
       "skip_reason": null
     }
-  ]
+  ],
+  "generated_at": "2026-12-31T08:08:49+00:00"
 }

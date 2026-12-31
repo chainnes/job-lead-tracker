@@ -11,7 +11,7 @@ Every morning around 7:00 AM Philippine Time, GitHub Actions starts a Python job
 3. Keeps remote jobs that a person in the Philippines can apply for and that match the preferred titles.
 4. Drops jobs that were already emailed.
 5. Ranks the rest, preferring USD and AUD pay.
-6. Emails one HTML digest through Gmail.
+6. Emails one HTML digest through Resend, with Gmail SMTP as a fallback.
 7. Saves hashes of the emailed jobs so tomorrow's email does not repeat them.
 8. Writes `data/leads.json` for the private web dashboard.
 
@@ -35,10 +35,11 @@ The collector does not need the dashboard. The dashboard does not send email. Th
 - **Python** matches the language you are learning. Email, hashing, JSON, and time zones are in the standard library.
 - **GitHub Actions** runs once a day without leaving a computer on.
 - **JSON hashes in the private repo** avoid a database for the emailer.
-- **Gmail SMTP** can send one message a day to your own inbox.
+- **Resend** is the primary sender. Add `RESEND_API_KEY`. The default From address is `Job Leads <onboarding@resend.dev>`, which only delivers to the Resend account's own email. Verify `chainnes.com` in Resend later to send from a custom address.
+- **Gmail SMTP** is an optional fallback when Resend is not configured.
 - **Cloudflare Pages** hosts the dashboard for free at a `pages.dev` address. Its Functions share the Workers free allowance of 100,000 requests a day and 10 ms of CPU per request.
 - **Cloudflare D1** is a small hosted SQLite database. It remembers statuses and notes across devices. The free plan allows 5 million rows read and 100,000 rows written per day.
-- **Optional password sign-in** is built in but switched off for the prototype, so the site opens directly. The `AUTH_ENABLED` setting turns it back on, and the password is kept as a Cloudflare secret.
+- **The lead list is public and read-only.** Notes are hidden from the public view. Status and note editing require sign-in. `AUTH_ENABLED` turns sign-in on, and the password is kept as a Cloudflare secret.
 - **Rate limiting** allows at most 60 saves a minute from one network.
 
 ## Data flow
@@ -48,7 +49,7 @@ sequenceDiagram
     participant Cron as GitHub Actions
     participant Py as Python collector
     participant APIs as Public job sources
-    participant Mail as Gmail SMTP
+    participant Mail as Resend
     participant Repo as Private repo
     participant Dep as Deploy workflow
     participant UI as Pages dashboard
@@ -67,7 +68,7 @@ sequenceDiagram
     UI->>DB: Load and save status plus notes
 ```
 
-If Gmail secrets are not set yet, the scheduled workflow logs a clear message and exits with code 0. That keeps the repository safe to merge before email is configured.
+If no email secret is set yet, the scheduled workflow still collects and saves leads, logs a clear message, and skips only the email. That keeps the repository safe to merge before email is configured.
 
 A dry run (`python3 -m job_lead_tracker --dry-run`) does the fetch and writes `output/digest.html`, but it does not send email and does not change `data/seen.json`.
 
@@ -140,7 +141,7 @@ Builds the HTML and plain-text email. Job titles and descriptions are escaped so
 
 ### 14. `job_lead_tracker/emailer.py`
 
-Sends through Gmail SMTP on port 465. Resend is available if you set `EMAIL_PROVIDER=resend`.
+Sends through Resend when `RESEND_API_KEY` is set. Gmail SMTP on port 465 is the fallback. `DIGEST_TO` defaults to `charlenecordero28@gmail.com`.
 
 ### 15. `job_lead_tracker/pipeline.py`
 
@@ -221,7 +222,7 @@ npm test
 npm run dev
 ```
 
-`npm test` runs the built site in Cloudflare's local runtime and checks that the dashboard opens with sign-in off, that saves are rate limited, and, with sign-in on, that signed-out visitors get no data and repeated wrong passwords are blocked. In the browser, search for a company, change a status, add a note, and reload. The status should still be there.
+`npm test` runs the built site in Cloudflare's local runtime and checks that the public page opens with sign-in off, that public saves are refused, and, with sign-in on, that notes stay hidden until the owner signs in and repeated wrong passwords are blocked.
 
 ## How to explain the project to clients or recruiters
 
@@ -250,7 +251,7 @@ If someone asks what you would add next: company watchlists, official LinkedIn/I
 - **LLM privacy:** send only public job text. Free-tier Gemini may use prompts to improve Google products.
 - **Paid AI:** off by default. Turning it on requires `llm.paid.enabled: true` and `LLM_ALLOW_PAID=true`, plus a spending cap.
 - **Email safety:** never pay a fee to apply. Treat unexpected "job offers" as suspicious.
-- **Dashboard privacy:** while sign-in is off, anyone who finds the address can read the leads and change statuses and notes. The leads are public job postings, but your notes may be personal, so turn sign-in on before writing anything private. Statuses and notes live in your D1 database and are never committed to Git.
+- **Dashboard privacy:** the lead list is public. Notes are not returned to the public page. Status and notes can be changed only after sign-in is turned on. Statuses and notes live in your D1 database and are never committed to Git.
 
 ## Local commands cheat sheet
 

@@ -63,7 +63,7 @@ class RuntimeSettings:
 
     @property
     def resend_ready(self) -> bool:
-        return bool(self.resend_api_key and (self.resend_from or self.gmail_address))
+        return bool(self.resend_api_key)
 
     @property
     def can_send(self) -> bool:
@@ -75,14 +75,19 @@ class RuntimeSettings:
 def load_runtime_settings() -> RuntimeSettings:
     load_dotenv()
     gmail_address = os.environ.get("GMAIL_ADDRESS", "").strip()
-    digest_to = os.environ.get("DIGEST_TO", "").strip() or gmail_address
-    provider = os.environ.get("EMAIL_PROVIDER", "gmail").strip().lower() or "gmail"
+    digest_to = os.environ.get("DIGEST_TO", "").strip() or "charlenecordero28@gmail.com"
+    provider = os.environ.get("EMAIL_PROVIDER", "").strip().lower()
+    resend_key = os.environ.get("RESEND_API_KEY", "").strip()
+    if provider not in {"gmail", "resend"}:
+        # Resend is the primary sender. Gmail SMTP is only a fallback.
+        gmail_ok = bool(gmail_address and os.environ.get("GMAIL_APP_PASSWORD", "").strip())
+        provider = "gmail" if (gmail_ok and not resend_key) else "resend"
     return RuntimeSettings(
         gmail_address=gmail_address,
         gmail_app_password=os.environ.get("GMAIL_APP_PASSWORD", "").strip(),
         digest_to=digest_to,
         email_provider=provider,
-        resend_api_key=os.environ.get("RESEND_API_KEY", "").strip(),
+        resend_api_key=resend_key,
         resend_from=os.environ.get("RESEND_FROM", "").strip(),
         himalayas_api_key=os.environ.get("HIMALAYAS_API_KEY", "").strip(),
         gemini_api_key=os.environ.get("GEMINI_API_KEY", "").strip(),

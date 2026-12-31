@@ -73,7 +73,35 @@ def rank_job(job: Job, decision: FilterDecision, preferences: dict[str, Any]) ->
         score += points
         notes.append(f"+{points} posted within 3 days")
 
-    return RankedJob(job=job, decision=decision, score=score, score_notes=notes)
+    if decision.contract_type in {"contract", "part_time", "freelance"}:
+        points = int(ranking.get("contract_type_stated") or 5)
+        score += points
+        notes.append(f"+{points} {decision.contract_type.replace('_', ' ')} role")
+
+    return RankedJob(
+        job=job,
+        decision=decision,
+        score=score,
+        score_notes=notes,
+        hire_speed=hire_speed(job, decision),
+    )
+
+
+def hire_speed(job: Job, decision: FilterDecision) -> int:
+    """0-100 estimate of how quickly a posting is likely to move. Higher is faster."""
+    speed = 40
+    if job.posted_at:
+        age = (datetime.now(tz=UTC) - job.posted_at).days
+        speed += 30 if age <= 2 else 20 if age <= 7 else 5 if age <= 21 else -10
+    if decision.contract_type in {"contract", "freelance"}:
+        speed += 15
+    elif decision.contract_type == "part_time":
+        speed += 10
+    if decision.pay_currency:
+        speed += 5
+    if decision.eligibility == "ph":
+        speed += 10
+    return max(0, min(100, speed))
 
 
 def sort_ranked(jobs: list[RankedJob]) -> list[RankedJob]:

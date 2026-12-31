@@ -10,12 +10,12 @@ def make_job(**overrides) -> Job:
     data = dict(
         source="himalayas",
         source_id="1",
-        title="AI Automation Specialist",
+        title="AI Automation Engineer",
         company="FreeUp",
         url="https://example.com/job/1",
         location_text="Philippines",
         is_remote=True,
-        employment_type="Full Time",
+        employment_type="Contract",
         salary_currency="USD",
         salary_min=1800,
         salary_max=2200,
@@ -34,7 +34,7 @@ def test_matching_job_is_accepted(preferences):
 
 
 def test_exclusion_beats_inclusion(preferences):
-    decision = evaluate_job(make_job(title="Junior AI Automation Specialist"), preferences)
+    decision = evaluate_job(make_job(title="Junior AI Automation Engineer"), preferences)
     assert decision.status == "reject"
     assert "Junior" in decision.reasons[0]
 
@@ -74,12 +74,35 @@ def test_pht_morning_start_is_confirmed(preferences):
     assert "PHT" in label
 
 
-def test_usd_ranks_above_php(preferences):
+def test_dollar_pay_ranks_above_unstated_and_php_is_excluded(preferences):
     usd = make_job(source_id="usd", salary_currency="USD")
-    php = make_job(source_id="php", salary_currency="PHP", salary_min=40000, salary_max=50000)
+    aud = make_job(source_id="aud", salary_currency="AUD")
+    plain = make_job(source_id="plain", salary_currency=None, salary_min=None, salary_max=None)
+    assert evaluate_job(make_job(salary_currency="PHP"), preferences).status == "reject"
     usd_rank = rank_job(usd, evaluate_job(usd, preferences), preferences)
-    php_rank = rank_job(php, evaluate_job(php, preferences), preferences)
-    assert usd_rank.score > php_rank.score
+    aud_rank = rank_job(aud, evaluate_job(aud, preferences), preferences)
+    plain_rank = rank_job(plain, evaluate_job(plain, preferences), preferences)
+    assert usd_rank.score == aud_rank.score > plain_rank.score
+
+
+def test_full_time_is_excluded(preferences):
+    assert evaluate_job(make_job(employment_type="Full Time"), preferences).status == "reject"
+
+
+def test_region_restricted_is_excluded(preferences):
+    job = make_job(location_text="APAC", description="Remote role. Flexible hours.", excerpt="")
+    assert evaluate_job(job, preferences).status == "reject"
+
+
+def test_required_overlap_is_excluded(preferences):
+    job = make_job(description="Remote contract. Must overlap with EST business hours.", excerpt="")
+    assert evaluate_job(job, preferences).status == "reject"
+
+
+def test_hire_speed_is_bounded(preferences):
+    job = make_job()
+    ranked = rank_job(job, evaluate_job(job, preferences), preferences)
+    assert 0 <= ranked.hire_speed <= 100
 
 
 def test_core_duty_labeling_is_rejected(preferences):

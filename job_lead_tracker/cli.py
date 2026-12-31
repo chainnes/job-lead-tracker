@@ -19,7 +19,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--skip-if-no-secrets",
         action="store_true",
-        help="Exit 0 when email secrets are missing. Used by the scheduled workflow.",
+        help="Skip only the email step when no email secrets are set. Fetching and saving still run.",
     )
     parser.add_argument("--verbose", action="store_true", help="Print debug logs.")
     return parser
@@ -32,13 +32,6 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
     settings = load_runtime_settings()
-    if args.skip_if_no_secrets and not args.dry_run and not settings.can_send:
-        logging.warning(
-            "Gmail secrets are not set yet (need GMAIL_ADDRESS and GMAIL_APP_PASSWORD). "
-            "Skipping this run so the workflow stays green. "
-            "Add the secrets, then trigger Daily job digest from the Actions tab."
-        )
-        return 0
     try:
         result = run_pipeline(
             dry_run=args.dry_run,
