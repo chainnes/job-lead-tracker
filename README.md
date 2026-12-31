@@ -114,6 +114,32 @@ This writes `output/digest.html` and a preview of the leads in `output/leads.jso
 
 To change the schedule, remember that Manila is UTC+8 all year. Avoid enabling paid services unless you deliberately want paid usage.
 
+
+## Universal job finder
+
+Open `https://job-lead-tracker.pages.dev/finder`. Type a role, pick a category, and click **Generate jobs**. The page searches public sources in parallel, removes duplicates, and lets you filter the results immediately. LinkedIn, Indeed, Glassdoor, OnlineJobs.ph, and JobStreet are not scraped. The page shows an **Open this search** link for each of those sites.
+
+The finder runs inside the existing Cloudflare Pages worker. Results are cached in KV for 3 hours. Each network may run 8 searches per minute. Workers AI ranks the returned jobs only. If the AI binding is missing, the page falls back to a simple profile match.
+
+### Sources
+
+No key needed: Remotive, Remote OK, Jobicy, Himalayas, Arbeitnow, We Work Remotely RSS, Working Nomads, The Muse, Hacker News "Who is hiring" via Algolia, and the public Greenhouse, Lever, and Ashby boards listed in `config/finder-companies.json`. If a source blocks automated requests, the finder records the error and continues with the others.
+
+Optional keys, stored as Cloudflare Pages secrets. The finder works without them:
+
+| Secret | Free signup |
+| --- | --- |
+| `JSEARCH_RAPIDAPI_KEY` | RapidAPI, JSearch API. This indexes Google for Jobs, which can include LinkedIn, Indeed, Glassdoor, and ZipRecruiter listings. |
+| `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` | https://developer.adzuna.com/ |
+| `JOOBLE_API_KEY` | https://jooble.org/api/about |
+| `CAREERJET_AFFID` | https://www.careerjet.com/partners/ |
+| `SERPAPI_KEY` | https://serpapi.com/ |
+| `USAJOBS_API_KEY` | https://developer.usajobs.gov/ |
+
+Add a secret with `npx wrangler pages secret put NAME --project-name job-lead-tracker`, then run **Deploy dashboard** again.
+
+The deploy token also needs **Account → Workers KV Storage → Edit** so the workflow can create the cache. If that permission is missing, search still works and simply skips the cache.
+
 ## Dashboard
 
 The dashboard lives in [`web/`](web/) and runs on **Cloudflare Pages** at `https://job-lead-tracker.pages.dev`. If that name is taken, Cloudflare adds a few characters to it; the **Deploy dashboard** run summary shows the real address. Everything fits in Cloudflare's free plan.

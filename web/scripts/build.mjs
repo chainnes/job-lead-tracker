@@ -76,6 +76,15 @@ await build({
   outfile: "generated/app.txt",
   logLevel: "warning",
 });
+await build({
+  entryPoints: ["client/finder.ts"],
+  bundle: true,
+  minify: true,
+  format: "iife",
+  target: "es2020",
+  outfile: "generated/finder.txt",
+  logLevel: "warning",
+});
 await copyFile("client/styles.css", "generated/styles.txt");
 await copyFile("../docs/BRIEFING.md", "generated/briefing.txt");
 await rm("dist", { recursive: true, force: true });

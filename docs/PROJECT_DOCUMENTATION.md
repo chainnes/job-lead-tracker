@@ -262,3 +262,21 @@ pytest -q
 ruff check job_lead_tracker tests
 cd web && npm run dev
 ```
+
+
+## Universal job finder
+
+`/finder` is a public page. The browser posts the query to `/api/finder/search`. The Pages worker calls the legal sources in parallel, each with an 8 second timeout, then merges and dedupes by normalized URL and by company plus title. Optional paid-or-keyed APIs run only when their Pages secrets are set. Restricted job boards are linked, not scraped.
+
+```mermaid
+flowchart LR
+    U[Browser /finder] --> F[Pages worker]
+    F --> K[(KV cache)]
+    F --> S[Public job APIs and RSS]
+    F --> O[Optional keyed APIs]
+    F --> A[Workers AI]
+    F --> D[(D1 saved leads)]
+    U --> L[Open this search links]
+```
+
+Save to tracker writes a Saved lead into D1. Notes stay private and are not part of this save.

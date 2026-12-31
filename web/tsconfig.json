@@ -11,5 +11,5 @@
     "isolatedModules": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "shared", "worker-configuration.d.ts"]
+  "include": ["src", "shared", "worker-configuration.d.ts", "../config/finder-companies.json"]
 }

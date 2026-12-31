@@ -39,7 +39,16 @@ export async function ensureDatabase(call) {
   return created.uuid;
 }
 
-export async function ensureProject(call, databaseId) {
+export async function ensureKv(call) {
+  const listed = await call("GET", "/storage/kv/namespaces?per_page=100");
+  const existing = (listed || []).find((item) => item.title === "job-lead-tracker-cache");
+  if (existing) return existing.id;
+  console.log("Creating KV namespace job-lead-tracker-cache");
+  const created = await call("POST", "/storage/kv/namespaces", { title: "job-lead-tracker-cache" });
+  return created.id;
+}
+
+export async function ensureProject(call, databaseId, kvId) {
   const path = `/pages/projects/${PROJECT}`;
   let project = await call("GET", path, undefined, { allowMissing: true });
   if (!project) {
@@ -47,17 +56,17 @@ export async function ensureProject(call, databaseId) {
     project = await call("POST", "/pages/projects", { name: PROJECT, production_branch: "main" });
   }
   const production = project.deployment_configs?.production ?? {};
-  if (production.d1_databases?.DB?.id !== databaseId) {
-    console.log("Binding the D1 database to the Pages project");
-    // Only these fields change; existing secrets are left alone.
-    await call("PATCH", path, {
-      deployment_configs: {
-        production: {
-          d1_databases: { DB: { id: databaseId } },
-          fail_open: false,
-        },
-      },
-    });
+  const needsDb = production.d1_databases?.DB?.id !== databaseId;
+  const needsKv = kvId && production.kv_namespaces?.CACHE?.namespace_id !== kvId;
+  const needsAi = !production.ai_bindings?.AI;
+  if (needsDb || needsKv || needsAi) {
+    console.log("Updating Pages bindings");
+    // Only bindings change. Existing secrets stay in place.
+    const productionUpdate = { fail_open: false };
+    if (needsDb) productionUpdate.d1_databases = { DB: { id: databaseId } };
+    if (needsKv) productionUpdate.kv_namespaces = { CACHE: { namespace_id: kvId } };
+    if (needsAi) productionUpdate.ai_bindings = { AI: {} };
+    await call("PATCH", path, { deployment_configs: { production: productionUpdate } });
   }
   return {
     url: `https://${project.subdomain}`,
@@ -94,7 +103,13 @@ async function main() {
   const sync = spawnSync("node", ["scripts/sync-leads.mjs"], { stdio: "inherit" });
   if (sync.status !== 0) console.warn("Could not sync leads to D1; the site will use the bundled copy.");
 
-  const project = await ensureProject(call, databaseId);
+  let kvId = null;
+  try {
+    kvId = await ensureKv(call);
+  } catch (error) {
+    console.warn(`KV cache was not created: ${error.message}. Add Account > Workers KV Storage > Edit to the API token.`);
+  }
+  const project = await ensureProject(call, databaseId, kvId);
   await cp("dist", ".deploy/dist", { recursive: true });
 
   const lines = [`Dashboard URL: ${project.url}`];
