@@ -91,6 +91,8 @@ async function main() {
     { stdio: "inherit", env: { ...process.env, CI: "true" } },
   );
   if (migrated.status !== 0) throw new Error("Applying D1 migrations failed.");
+  const sync = spawnSync("node", ["scripts/sync-leads.mjs"], { stdio: "inherit" });
+  if (sync.status !== 0) console.warn("Could not sync leads to D1; the site will use the bundled copy.");
 
   const project = await ensureProject(call, databaseId);
   await cp("dist", ".deploy/dist", { recursive: true });
@@ -98,8 +100,8 @@ async function main() {
   const lines = [`Dashboard URL: ${project.url}`];
   if (project.authEnabled && !project.hasPassword) {
     lines.push(
-      "Sign-in is enabled but DASHBOARD_PASSWORD is not set on the Pages project, so the dashboard stays locked. " +
-        "Add it as an encrypted secret in Cloudflare, then run this workflow again.",
+      "Sign-in is enabled but DASHBOARD_PASSWORD is not set on the Pages project, so status and notes cannot be edited. " +
+        "The public lead list still opens. Add the password as an encrypted secret in Cloudflare, then run this workflow again.",
     );
   }
   for (const line of lines) console.log(line);

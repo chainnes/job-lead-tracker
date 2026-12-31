@@ -34,6 +34,16 @@ function convert(raw, bucket) {
     reasons: bucket === "review" ? str((raw.reasons || []).join("; "), 400) : "",
     attribution: str(raw.attribution || raw.source, 80),
     collected_at: str(raw.collected_at || source.generated_at, 40),
+    posted_at: str(raw.posted_at, 40) || null,
+    closes_at: str(raw.closes_at, 40) || null,
+    category: str(raw.category, 40) || "other",
+    contract_type: str(raw.contract_type, 20) || "unknown",
+    eligibility: str(raw.eligibility, 20) || "unknown",
+    schedule_kind: str(raw.schedule_kind, 20) || "unknown",
+    pay_currency: str(raw.pay_currency, 5),
+    pay_hourly_usd: typeof raw.pay_hourly_usd === "number" ? raw.pay_hourly_usd : null,
+    pay_monthly_usd: typeof raw.pay_monthly_usd === "number" ? raw.pay_monthly_usd : null,
+    hire_speed: Number(raw.hire_speed) || 0,
   };
 }
 
@@ -42,10 +52,20 @@ const leads = [
   ...(source.review || []).map((raw) => convert(raw, "review")),
 ].filter((lead) => lead.id && lead.title);
 
+// Default dashboard filters come from config/preferences.yaml.
+const prefs = await readFile("../config/preferences.yaml", "utf8");
+const defaults = {};
+const block = prefs.split(/^dashboard_defaults:\s*$/m)[1] || "";
+for (const line of block.split("\n")) {
+  if (!line.trim()) continue;
+  if (!/^\s+\w+:/.test(line)) break;
+  const match = line.match(/^\s+(\w+):\s*([^#]*)/);
+  if (match) defaults[match[1] === "min_score" ? "minScore" : match[1]] = match[2].trim();
+}
 await mkdir("generated", { recursive: true });
 await writeFile(
   "generated/leads.txt",
-  JSON.stringify({ generated_at: source.generated_at ?? null, leads }),
+  JSON.stringify({ generated_at: source.generated_at ?? null, leads, defaults }),
 );
 await build({
   entryPoints: ["client/app.ts"],
@@ -57,6 +77,7 @@ await build({
   logLevel: "warning",
 });
 await copyFile("client/styles.css", "generated/styles.txt");
+await copyFile("../docs/BRIEFING.md", "generated/briefing.txt");
 await rm("dist", { recursive: true, force: true });
 await build({
   entryPoints: ["src/index.ts"],

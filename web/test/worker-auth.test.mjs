@@ -53,12 +53,16 @@ describe("with sign-in on but no password", () => {
   before(() => server.listen());
   after(() => server.close());
 
-  test("every page stays locked", async () => {
+  test("the public page still opens, but editing is locked", async () => {
     for (const path of ["/", "/api/leads", "/app.js"]) {
-      const response = await server.fetch(origin + path);
-      assert.equal(response.status, 503);
-      assert.match(await response.text(), /Dashboard locked/);
+      assert.equal((await server.fetch(origin + path)).status, 200, path);
     }
+    const response = await server.fetch(origin + "/api/status", {
+      method: "POST",
+      headers: { origin, "content-type": "application/json" },
+      body: JSON.stringify({ leadId: "x", status: "Applied", notes: "" }),
+    });
+    assert.equal(response.status, 503);
   });
 });
 
@@ -86,11 +90,29 @@ describe("with sign-in on and a password", () => {
   });
   after(() => server.close());
 
-  test("signed-out visitors see only the sign-in form", async () => {
-    assert.match(await (await get("/")).text(), /type="password"/);
+  test("signed-out visitors can read leads but not edit", async () => {
+    assert.match(await (await get("/")).text(), /Job leads/);
+    assert.match(await (await get("/login-page")).text(), /type="password"/);
     for (const path of ["/api/leads", "/api/status", "/app.js"]) {
-      assert.equal((await get(path)).status, 401, path);
+      assert.equal((await get(path)).status, 200, path);
     }
+    const save = await post("/api/status", { body: JSON.stringify({ leadId: "x", status: "Applied", notes: "" }) });
+    assert.equal(save.status, 401);
+  });
+
+  test("notes stay private until the owner signs in", async () => {
+    const cookie = await session();
+    const saved = await post("/api/status", {
+      cookie,
+      body: JSON.stringify({ leadId: "test:1", status: "Applied", notes: "private", lead: { id: "test:1", title: "AI Automation Engineer" } }),
+    });
+    assert.equal(saved.status, 200);
+    const publicView = await (await get("/api/status")).json();
+    assert.equal(publicView.saved[0].notes, "");
+    assert.equal(publicView.saved[0].has_notes, true);
+    assert.equal(publicView.saved[0].status, "Applied");
+    const ownerView = await (await get("/api/status", cookie)).json();
+    assert.equal(ownerView.saved[0].notes, "private");
   });
 
   test("wrong passwords are refused and then throttled", async () => {
@@ -98,10 +120,30 @@ describe("with sign-in on and a password", () => {
     assert.equal((await signIn(PASSWORD)).status, 429);
   });
 
+  test("signed-in saves are rate limited per client", async () => {
+    const cookie = await session();
+    const ip = { "cf-connecting-ip": "203.0.113.9" };
+    for (let i = 0; i < 60; i++) {
+      const response = await post("/api/status", {
+        cookie,
+        headers: ip,
+        body: JSON.stringify({ leadId: "test:1", status: "Applied", notes: "" }),
+      });
+      assert.equal(response.status, 200);
+    }
+    const over = await post("/api/status", {
+      cookie,
+      headers: ip,
+      body: JSON.stringify({ leadId: "test:1", status: "Applied", notes: "" }),
+    });
+    assert.equal(over.status, 429);
+  });
+
   test("a signed-in visitor can read leads and sign out", async () => {
     const cookie = await session();
     assert.equal((await get("/api/leads", cookie)).status, 200);
     assert.equal((await post("/logout", { cookie })).status, 303);
-    assert.equal((await get("/api/leads", cookie)).status, 401);
+    const save = await post("/api/status", { cookie, body: JSON.stringify({ leadId: "x", status: "Applied", notes: "" }) });
+    assert.equal(save.status, 401);
   });
 });

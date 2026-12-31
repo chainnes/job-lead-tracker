@@ -1,29 +1,30 @@
 # Job Lead Tracker
 
-A personal automation that collects remote job listings from free public job sources, keeps the ones that match Chai's preferences, emails one digest every morning, and shows the same leads in a private web dashboard. The default setup costs **$0** and runs in the cloud, so no laptop needs to stay on.
+A personal automation that collects remote job listings from free public job sources, keeps the ones that match Chai's preferences, emails one digest every morning, and shows the same leads on a public web dashboard. The default setup costs **$0** and runs in the cloud, so no laptop needs to stay on.
 
 Keep this repository **private**.
 
 ## Turn it on
 
-The daily email stays off until Gmail is connected. The scheduled GitHub Actions run exits successfully with a log message if the secrets are missing, so merging this project is safe before setup.
+The daily run always collects leads and refreshes the dashboard. The email stays off until a sender is configured. The scheduled GitHub Actions run exits successfully with a log message if no email secret is set, so merging this project is safe before setup.
 
-1. Add these GitHub Secrets in **Settings → Secrets and variables → Actions**:
-   - `GMAIL_ADDRESS` — the Gmail account that sends the digest
-   - `GMAIL_APP_PASSWORD` — a Google app password, not the normal Gmail password
-   - `DIGEST_TO` — optional; the inbox that receives the digest. If this is empty, the digest goes to `GMAIL_ADDRESS`
-2. Create a Gmail app password:
-   - Turn on [2-Step Verification](https://myaccount.google.com/signinoptions/two-step-verification) for the Google account
-   - Open [App passwords](https://myaccount.google.com/apppasswords)
-   - Create a password named `Job Lead Tracker`
-   - Copy the 16-digit password into the `GMAIL_APP_PASSWORD` secret
-3. Trigger a test run: open the **Actions** tab, choose **Daily job digest**, click **Run workflow**, then confirm. Check the inbox and the workflow log.
+1. Add this GitHub Secret in **Settings → Secrets and variables → Actions**:
+   - `RESEND_API_KEY` — your Resend API key. This is the primary sender.
+2. Optional secrets:
+   - `RESEND_FROM` — the From address. If this is empty, the digest is sent from `Job Leads <onboarding@resend.dev>`.
+   - `DIGEST_TO` — the inbox that receives the digest. If this is empty, the digest goes to `charlenecordero28@gmail.com`.
+3. `onboarding@resend.dev` only delivers to the email address of the Resend account. Use the Resend account that owns that Gmail address. To send from your own address later, verify `chainnes.com` in Resend and set `RESEND_FROM`.
+4. Trigger a test run: open the **Actions** tab, choose **Daily job digest**, click **Run workflow**, then confirm. Check the inbox and the workflow log.
 
-Optional secrets: `GEMINI_API_KEY` for free-tier summaries, `HIMALAYAS_API_KEY` for higher Himalayas limits, and `RESEND_API_KEY` if you later switch `EMAIL_PROVIDER` to `resend`.
+Gmail SMTP is an optional fallback, used only when `RESEND_API_KEY` is not set. To use it, add `GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD` (a Google app password, not the normal Gmail password).
+
+Optional secrets: `GEMINI_API_KEY` for free-tier summaries and `HIMALAYAS_API_KEY` for higher Himalayas limits.
+
+See [docs/BRIEFING.md](docs/BRIEFING.md) for the recommended filters, how to read the scores, and a short morning routine. The same briefing is on the site at `/briefing`.
 
 ## Goal
 
-Replace manual daily job searches with a reliable email at about **7:00 AM Philippine Time**, plus a private dashboard for browsing leads and tracking status. The project is also a Python learning project: fetching APIs, cleaning data, filtering, removing duplicates, sending email, and scheduling.
+Replace manual daily job searches with a reliable email at about **7:00 AM Philippine Time**, plus a public dashboard for browsing leads and tracking status. The project is also a Python learning project: fetching APIs, cleaning data, filtering, removing duplicates, sending email, and scheduling.
 
 No free tool can index the entire internet. This design covers many public remote-job boards and employer career boards. Use official email alerts from LinkedIn, Indeed, OnlineJobs.ph, and Climatebase to cover the sites that do not offer a suitable free API.
 
@@ -34,11 +35,11 @@ All rules live in [config/preferences.yaml](config/preferences.yaml).
 | Rule | Behavior |
 | --- | --- |
 | Remote only | Exclude on-site and hybrid jobs. |
-| Open to the Philippines | Keep Philippines, worldwide, APAC, Asia, and Southeast Asia listings. Reject jobs restricted to other countries. |
-| Pay | Rank USD and AUD first, then other foreign currencies. Keep unlisted salaries and label them "Salary not listed". Local PHP pay is ranked lower; set exclude_local_currency: true to hide it. |
-| Employment type | Accept all types: part-time, contract, freelance, project-based, and full-time. |
-| Schedule | Accept a start by **11:00 AM PHT**, or flexible/asynchronous work. Convert other time zones with Python zoneinfo, which handles daylight saving time. Required starts before 06:00 AM PHT are treated as overnight shifts and go to **Needs review**. |
-| Included roles | AI Automation Specialist, Automation Developer, AI Implementation Specialist, AI Engineer, Creative Technologist, Workflow Automation Specialist, GIS & Remote Sensing Specialist, plus the close synonyms in the config. |
+| Open to the Philippines | Keep listings that name the Philippines or are open worldwide. Reject jobs restricted to another country or region. |
+| Pay | Keep dollar currencies such as USD, AUD, CAD, NZD, SGD, and HKD. Hide peso pay and other non-dollar currencies. Keep unlisted salaries and label them "Salary not listed". |
+| Employment type | Contract, part-time, and freelance only. Full-time employment is excluded. Unstated types go to Needs review. |
+| Schedule | Accept a morning Manila shift that starts by **11:00 AM PHT**, or flexible, output-based, or async work with self-chosen hours. Fixed night shifts and required US or EU overlap are excluded. |
+| Included roles | AI automation engineer, automation engineer, n8n, Make, and Zapier roles, LLM and AI agent engineers, AI implementation, and workflow automation, plus the close synonyms in the config. |
 | Excluded roles | Generic software engineer roles, Business Insights Analyst, Power Platform / Power Automate, Data Analyst, Data Scientist, anything titled "Junior" or "Jr", and AI data-labeling, annotation, training, or rating gigs. |
 
 Exclusions take priority over included titles. Jobs whose location or schedule is unclear go into a separate **"Needs review"** section instead of being presented as confirmed matches.
@@ -56,11 +57,11 @@ flowchart TD
     S[(data/seen.json<br/>private repo)] --> F
     F --> G[Rule-based ranking<br/>prefer USD / AUD]
     G --> H[Optional LLM summaries<br/>Gemini free tier by default]
-    H --> I[Send digest via Gmail SMTP]
+    H --> I[Send digest via Resend]
     I -->|after successful send| S
     G --> L[(data/leads.json)]
     L --> D2[Deploy dashboard workflow]
-    D2 --> W[Cloudflare Pages dashboard<br/>sign-in optional, off for now]
+    D2 --> W[Cloudflare Pages dashboard<br/>public, read-only]
     W --> P[(Cloudflare D1<br/>status and notes)]
 ```
 
@@ -82,9 +83,9 @@ Each email run follows this order:
 | Collector | Python 3.11+ with requests, PyYAML, and feedparser |
 | Scheduler | GitHub Actions, daily at 23:00 UTC, plus manual `workflow_dispatch` |
 | Deduplication | SHA-256 hashes in `data/seen.json` |
-| Email | Gmail SMTP with an app password; Resend is optional |
+| Email | Resend is the primary sender; Gmail SMTP is an optional fallback |
 | Optional AI | Gemini free tier by default; paid providers stay off unless explicitly opted in |
-| Dashboard | Cloudflare Pages (free plan); optional password sign-in, off for the prototype; statuses and notes in Cloudflare D1 |
+| Dashboard | Cloudflare Pages (free plan); public lead list; status and notes editing behind optional sign-in; data in Cloudflare D1 |
 
 ## Setup
 
@@ -115,11 +116,11 @@ To change the schedule, remember that Manila is UTC+8 all year. Avoid enabling p
 
 ## Dashboard
 
-The private dashboard lives in [`web/`](web/) and runs on **Cloudflare Pages** at `https://job-lead-tracker.pages.dev`. If that name is taken, Cloudflare adds a few characters to it; the **Deploy dashboard** run summary shows the real address. Everything fits in Cloudflare's free plan.
+The dashboard lives in [`web/`](web/) and runs on **Cloudflare Pages** at `https://job-lead-tracker.pages.dev`. If that name is taken, Cloudflare adds a few characters to it; the **Deploy dashboard** run summary shows the real address. Everything fits in Cloudflare's free plan.
 
-You can browse the collected leads, search them, filter by section, status, and source, and mark each lead New / Interested / Applied / Interview / Rejected / Skipped with notes.
+You can browse the collected leads and filter by role, keyword, pay, shift, contract type, remote eligibility, source, posted date, closing date, fit score, and status. Filters are saved in the page address, so a view can be shared. Statuses are New, Saved, Applied, and Rejected.
 
-**For now the dashboard opens without signing in.** Anyone who knows the address can see the leads and change statuses. Password sign-in is built in but switched off; see **Turning sign-in on** below.
+**The lead list is public and read-only.** Notes are never shown on the public page. To change a status or write a note, turn sign-in on; see **Turning sign-in on** below.
 
 ### Set up the dashboard
 
@@ -135,7 +136,7 @@ You can browse the collected leads, search them, filter by section, status, and 
 ### How it stays up to date
 
 - [`.github/workflows/deploy-dashboard.yml`](.github/workflows/deploy-dashboard.yml) deploys on every push to `main`.
-- After a daily digest run saves new leads, it starts the same deploy. If the Gmail secrets are missing, the daily run is skipped and the dashboard keeps its current leads.
+- After a daily digest run saves new leads, it starts the same deploy. Missing email secrets skip only the email. Leads are still collected, saved, and redeployed.
 - If the Cloudflare secrets are missing, the deploy is skipped with a notice.
 - `data/leads.json` keeps up to 500 leads from the last 90 days (change `dashboard_retention_days` and `dashboard_max_leads` in the config). Leads you have marked or annotated stay in the dashboard after that.
 
@@ -149,7 +150,7 @@ You can browse the collected leads, search them, filter by section, status, and 
 With sign-in on:
 - The password is stored only as a Cloudflare secret. Changing it and redeploying signs out every device.
 - A session lasts 14 days. Eight wrong passwords from one network lock sign-in there for 15 minutes.
-- If `AUTH_ENABLED` is `true` but no password is set, the site stays locked rather than opening to everyone.
+- The public lead list stays open. If `AUTH_ENABLED` is `true` but no password is set, editing stays locked.
 
 To switch sign-in off again, set `AUTH_ENABLED` back to `false` and redeploy.
 
@@ -175,7 +176,7 @@ Open `http://localhost:8788`. Local runs use their own local database. To try si
 # See today's digest without sending email
 python3 -m job_lead_tracker --dry-run
 
-# Send the digest (needs Gmail secrets in the environment)
+# Send the digest (needs RESEND_API_KEY, or the Gmail fallback secrets)
 python3 -m job_lead_tracker
 
 # Tests and lint

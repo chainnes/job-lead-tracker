@@ -3,7 +3,8 @@ import leadsJson from "../generated/leads.txt";
 import styles from "../generated/styles.txt";
 import dashboardHtml from "./pages/dashboard.html";
 import loginHtml from "./pages/login.html";
-import { cleanLead, isLeadStatus, MAX_NOTES, type Lead } from "../shared/leads";
+import briefingMd from "../generated/briefing.txt";
+import { cleanLead, MAX_NOTES, normalizeStatus, type Lead } from "../shared/leads";
 import { isSignedIn, login, logout, MIN_PASSWORD_LENGTH } from "./auth";
 
 interface AppEnv extends Omit<Env, "AUTH_ENABLED" | "DASHBOARD_PASSWORD"> {
@@ -83,7 +84,7 @@ function sameOrigin(request: Request, url: URL): boolean {
 
 type Row = { lead_id: string; status: string; notes: string; snapshot: string; updated_at: string };
 
-async function listSaved(db: D1Database): Promise<Response> {
+async function listSaved(db: D1Database, includeNotes: boolean): Promise<Response> {
   const { results } = await db
     .prepare("SELECT lead_id, status, notes, snapshot, updated_at FROM lead_status")
     .all<Row>();
@@ -95,7 +96,8 @@ async function listSaved(db: D1Database): Promise<Response> {
     } catch {
       snapshot = null;
     }
-    return { ...row, snapshot };
+    // Notes are private. The public view only learns whether a note exists.
+    return { ...row, status: normalizeStatus(row.status), notes: includeNotes ? row.notes : "", has_notes: row.notes.trim() !== "", snapshot };
   });
   return json({ saved });
 }
@@ -145,7 +147,7 @@ async function saveLead(request: Request, db: D1Database): Promise<Response> {
   if (typeof leadId !== "string" || !leadId || leadId.length > 600) {
     return json({ error: "leadId is required" }, 400);
   }
-  if (!isLeadStatus(status)) return json({ error: "Unknown status" }, 400);
+  if (typeof status !== "string" || normalizeStatus(status) !== status) return json({ error: "Unknown status" }, 400);
   if (typeof notes !== "string" || notes.length > MAX_NOTES) {
     return json({ error: `Notes must be ${MAX_NOTES} characters or fewer` }, 400);
   }
@@ -171,6 +173,56 @@ async function saveLead(request: Request, db: D1Database): Promise<Response> {
   return json({ ok: true });
 }
 
+/** Prefer the lead list synced to D1 by the daily run; fall back to the bundled copy. */
+async function leadsResponse(db: D1Database): Promise<Response> {
+  try {
+    const row = await db.prepare("SELECT payload FROM lead_feed WHERE id = 1").first<{ payload: string }>();
+    if (row?.payload) return respond(row.payload, "application/json");
+  } catch {
+    // The table may not exist yet on a fresh database.
+  }
+  return respond(leadsJson, "application/json");
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+}
+
+/** Minimal Markdown rendering for the briefing: headings, lists, tables, and paragraphs. */
+function briefingPage(markdown: string): string {
+  const out: string[] = [];
+  let inList = false;
+  let inTable = false;
+  const inline = (s: string) =>
+    escapeHtml(s)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/`(.+?)`/g, "<code>$1</code>");
+  for (const raw of markdown.split("\n")) {
+    const line = raw.trimEnd();
+    if (line.startsWith("|")) {
+      const cells = line.split("|").slice(1, -1).map((c) => c.trim());
+      if (cells.every((c) => /^-+$/.test(c))) continue;
+      if (!inTable) { out.push("<table>"); inTable = true; }
+      out.push("<tr>" + cells.map((c) => `<td>${inline(c)}</td>`).join("") + "</tr>");
+      continue;
+    }
+    if (inTable) { out.push("</table>"); inTable = false; }
+    const item = line.match(/^\s*(\d+\.|-)\s+(.*)/);
+    if (item) {
+      if (!inList) { out.push("<ul>"); inList = true; }
+      out.push(`<li>${inline(item[2])}</li>`);
+      continue;
+    }
+    if (inList) { out.push("</ul>"); inList = false; }
+    const heading = line.match(/^(#{1,3})\s+(.*)/);
+    if (heading) out.push(`<h${heading[1].length}>${inline(heading[2])}</h${heading[1].length}>`);
+    else if (line) out.push(`<p>${inline(line)}</p>`);
+  }
+  if (inList) out.push("</ul>");
+  if (inTable) out.push("</table>");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Briefing · Job leads</title><link rel="stylesheet" href="/styles.css"></head><body><main class="shell briefing"><p><a href="/">← Back to leads</a></p>${out.join("\n")}</main></body></html>`;
+}
+
 async function handle(request: Request, env: AppEnv): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -182,7 +234,6 @@ async function handle(request: Request, env: AppEnv): Promise<Response> {
 
   const authEnabled = env.AUTH_ENABLED === "true";
   const password = env.DASHBOARD_PASSWORD ?? "";
-  if (authEnabled && password.length < MIN_PASSWORD_LENGTH) return lockedPage();
 
   if (method !== "GET" && method !== "POST") return respond("Method not allowed", "text/plain", 405);
   if (method === "POST" && !sameOrigin(request, url)) return json({ error: "Cross-site request refused" }, 403);
@@ -203,16 +254,28 @@ async function handle(request: Request, env: AppEnv): Promise<Response> {
     return redirect("/", await logout(request, env.DB, password));
   }
 
-  if (authEnabled && !(await isSignedIn(request, env.DB, password))) {
-    if (method === "GET" && path === "/") return loginPage();
-    return json({ error: "Sign in required" }, 401);
-  }
+  // The postings stay public even when sign-in is on. Sign-in only unlocks editing.
+  if (authEnabled && method === "GET" && path === "/login-page") return loginPage();
 
   if (method === "GET" && path === "/") return html(dashboardHtml);
   if (method === "GET" && path === "/app.js") return respond(appJs, "text/javascript");
-  if (method === "GET" && path === "/api/leads") return respond(leadsJson, "application/json");
-  if (method === "GET" && path === "/api/status") return listSaved(env.DB);
+  if (method === "GET" && path === "/briefing") return html(briefingPage(briefingMd));
+  if (method === "GET" && path === "/api/session") {
+    // Editing needs sign-in, so the public page stays read-only while sign-in is off.
+    const signedIn = authEnabled && (await isSignedIn(request, env.DB, password));
+    return json({ authEnabled, canEdit: signedIn, signedIn });
+  }
+  if (method === "GET" && path === "/api/leads") return leadsResponse(env.DB);
+  if (method === "GET" && path === "/api/status") {
+    const includeNotes = authEnabled && (await isSignedIn(request, env.DB, password));
+    return listSaved(env.DB, includeNotes);
+  }
   if (method === "POST" && path === "/api/status") {
+    // With sign-in on, only the signed-in owner can change status or notes.
+    if (authEnabled && password.length < MIN_PASSWORD_LENGTH) return lockedPage();
+    if (!authEnabled || !(await isSignedIn(request, env.DB, password))) {
+      return json({ error: "Sign in required" }, 401);
+    }
     if (!(await withinWriteLimit(request, env.DB))) {
       return json({ error: "Too many saves. Wait a minute and try again." }, 429);
     }

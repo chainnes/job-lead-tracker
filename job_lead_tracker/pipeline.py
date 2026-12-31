@@ -84,6 +84,7 @@ def run_pipeline(
 
     storage_path = ROOT / str(digest_cfg.get("storage_path") or "data/seen.json")
     store = SeenStore(storage_path, retention_days=int(digest_cfg.get("dedupe_retention_days") or 90))
+    # The dashboard shows every lead that currently passes the filters.
     all_matches, all_review = matches, review
     matches = [item for item in matches if not store.already_sent(item.job)]
     review = [item for item in review if not store.already_sent(item.job)]
@@ -98,7 +99,9 @@ def run_pipeline(
 
     annotate_jobs(matches + review, preferences, settings)
 
-    subject, html_body, text_body = render_digest(matches, review, source_results)
+    subject, html_body, text_body = render_digest(
+        matches, review, source_results, site_url=str(digest_cfg.get("site_url") or "https://job-lead-tracker.pages.dev")
+    )
     digest_path = output_dir / "digest.html"
     digest_path.write_text(html_body, encoding="utf-8")
     (output_dir / "digest.txt").write_text(text_body, encoding="utf-8")
@@ -138,8 +141,8 @@ def run_pipeline(
         skipped_send = True
     elif not settings.can_send:
         message = (
-            "Email secrets are not set. Skipping send. "
-            "Add GMAIL_ADDRESS and GMAIL_APP_PASSWORD (DIGEST_TO is optional)."
+            "Email secrets are not set, so no digest was sent. Leads were still collected and saved. "
+            "Add RESEND_API_KEY. Gmail SMTP is only a fallback."
         )
         if skip_if_no_secrets:
             LOGGER.warning(message)

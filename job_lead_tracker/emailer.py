@@ -59,10 +59,12 @@ def _send_resend(
     html_body: str,
     text_body: str,
 ) -> None:
-    if not settings.resend_ready or not settings.digest_to:
+    if not settings.resend_ready:
         raise EmailError("Resend is selected but RESEND_API_KEY or the recipient is missing.")
-    sender = settings.resend_from or settings.gmail_address
-    LOGGER.info("Sending digest through Resend to %s", settings.digest_to)
+    # Without a verified domain, Resend only delivers from this sender to the account owner.
+    sender = settings.resend_from or "Job Leads <onboarding@resend.dev>"
+    recipient = settings.digest_to or "charlenecordero28@gmail.com"
+    LOGGER.info("Sending digest through Resend to %s", recipient)
     response = requests.post(
         "https://api.resend.com/emails",
         headers={
@@ -71,7 +73,7 @@ def _send_resend(
         },
         json={
             "from": sender,
-            "to": [settings.digest_to],
+            "to": [recipient],
             "subject": subject,
             "html": html_body,
             "text": text_body,

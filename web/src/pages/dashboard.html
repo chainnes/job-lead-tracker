@@ -11,22 +11,86 @@
   <main class="shell">
     <header class="hero">
       <div class="topbar">
-        <p class="eyebrow">Private job tracker</p>
+        <p class="eyebrow">Job tracker</p>
+        <nav class="nav"><a href="/briefing">Briefing</a> <span id="authLinks"></span></nav>
       </div>
-      <h1>Collected leads</h1>
+      <h1>Job leads</h1>
       <p class="meta" id="meta">Loading leads…</p>
     </header>
 
     <section class="filters" aria-label="Search and filters">
-      <label class="wide">Search
-        <input id="search" type="search" placeholder="Title, company, location, notes">
+      <label class="wide">Keyword search
+        <input id="q" type="search" placeholder="Title, company, skill, e.g. n8n">
       </label>
-      <label>Section
-        <select id="bucket">
-          <option value="all">All leads</option>
-          <option value="match">Matches</option>
-          <option value="review">Needs review</option>
+      <label>Role
+        <select id="category">
+          <option value="all">All roles</option>
+          <option value="ai_automation">AI automation</option>
+          <option value="ai_agents">AI agents and LLMs</option>
+          <option value="ai_implementation">AI implementation</option>
+          <option value="other">Other</option>
         </select>
+      </label>
+      <label>Contract type
+        <select id="contract">
+          <option value="all">Any type</option>
+          <option value="contract,part_time,freelance">Contract, part-time, freelance</option>
+          <option value="contract">Contract</option>
+          <option value="part_time">Part-time</option>
+          <option value="freelance">Freelance</option>
+          <option value="full_time">Full-time</option>
+          <option value="unknown">Not stated</option>
+        </select>
+      </label>
+      <label>Remote eligibility
+        <select id="eligibility">
+          <option value="all">Any</option>
+          <option value="ph,worldwide">Philippines OK or worldwide</option>
+          <option value="ph">Philippines named</option>
+          <option value="worldwide">Worldwide</option>
+          <option value="unknown">Not stated</option>
+        </select>
+      </label>
+      <label>Shift
+        <select id="shift">
+          <option value="all">Any</option>
+          <option value="morning,async">Morning PHT or async</option>
+          <option value="morning">Morning PHT</option>
+          <option value="async">Async or flexible</option>
+          <option value="unknown">Not stated</option>
+        </select>
+      </label>
+      <label>Pay
+        <select id="pay">
+          <option value="all">Any</option>
+          <option value="dollar_or_unstated">Dollar pay or not stated</option>
+          <option value="stated">Pay stated only</option>
+        </select>
+      </label>
+      <label>Minimum pay
+        <span class="pair">
+          <input id="minPay" type="number" min="0" step="1" placeholder="Amount">
+          <select id="payUnit"><option value="hour">USD/hour</option><option value="month">USD/month</option></select>
+        </span>
+      </label>
+      <label>Posted within
+        <select id="posted">
+          <option value="all">Any time</option>
+          <option value="1">1 day</option>
+          <option value="3">3 days</option>
+          <option value="7">7 days</option>
+          <option value="30">30 days</option>
+        </select>
+      </label>
+      <label>Closing
+        <select id="closing">
+          <option value="all">Any</option>
+          <option value="open">Not closing within 3 days</option>
+          <option value="soon">Closing within 3 days</option>
+        </select>
+      </label>
+      <label>Minimum fit score
+        <input id="minScore" type="number" min="0" max="100" step="5" placeholder="0">
       </label>
       <label>Status
         <select id="status"><option value="all">All statuses</option></select>
@@ -34,12 +98,24 @@
       <label>Source
         <select id="source"><option value="all">All sources</option></select>
       </label>
-      <label>Sort by
-        <select id="sort">
-          <option value="newest">Newest first</option>
-          <option value="score">Highest score</option>
+      <label>Section
+        <select id="bucket">
+          <option value="all">Matches and needs review</option>
+          <option value="match">Matches only</option>
+          <option value="review">Needs review only</option>
         </select>
       </label>
+      <label>Sort by
+        <select id="sort">
+          <option value="score">Highest fit score</option>
+          <option value="speed">Fastest hire speed</option>
+          <option value="newest">Newest first</option>
+        </select>
+      </label>
+      <div class="filter-actions wide">
+        <button class="secondary" id="reset" type="button">Reset to defaults</button>
+        <button class="secondary" id="copy" type="button">Copy link to this view</button>
+      </div>
     </section>
 
     <p class="error" id="error" role="alert" hidden></p>

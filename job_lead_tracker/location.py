@@ -91,12 +91,46 @@ def classify_workplace(job: Job) -> str:
     return "unknown"
 
 
+REGION_ONLY = (
+    "apac", "asia", "asia-pacific", "asia pacific", "southeast asia", "south east asia",
+    "emea", "europe", "european union", "eu", "latam", "latin america", "north america",
+    "americas", "oceania", "anz", "dach", "nordics", "benelux", "middle east", "africa",
+)
+
+
+def eligibility_kind(job: Job, preferences: dict[str, Any]) -> str:
+    """Return ph, worldwide, restricted, or unknown."""
+    status = classify_location(job, preferences)
+    text = f"{job.location_text} {job.title}"
+    if status == "eligible":
+        if re.search(r"(?<![A-Za-z])(Philippines|PH)(?![A-Za-z])", text, flags=re.IGNORECASE):
+            return "ph"
+        return "worldwide"
+    if status == "ineligible":
+        return "restricted"
+    return "unknown"
+
+
 def classify_location(job: Job, preferences: dict[str, Any]) -> str:
     """Return eligible, ineligible, or unknown."""
-    accept = list((preferences.get("locations") or {}).get("accept") or ACCEPT_PHRASES_DEFAULT)
+    loc_cfg = preferences.get("locations") or {}
+    accept = list(loc_cfg.get("accept") or ACCEPT_PHRASES_DEFAULT)
     location = job.location_text or ""
     description_head = strip_html(job.description)[:800]
     haystack = f"{location} {job.title}"
+
+    if loc_cfg.get("exclude_region_restricted"):
+        explicit_ph = bool(re.search(r"(?<![A-Za-z])(Philippines|PH)(?![A-Za-z])", haystack, flags=re.IGNORECASE))
+        worldwide = _accepts_philippines(haystack, [a for a in accept if a not in ("Philippines", "PH")])
+        if explicit_ph or worldwide:
+            if _explicitly_excludes_philippines(f"{haystack} {description_head}"):
+                return "ineligible"
+            return "eligible"
+        if location.strip():
+            return "ineligible"
+        if _accepts_philippines(description_head, accept):
+            return "eligible"
+        return "unknown"
 
     if _accepts_philippines(haystack, accept) or _accepts_philippines(location, accept):
         if _explicitly_excludes_philippines(f"{haystack} {description_head}"):

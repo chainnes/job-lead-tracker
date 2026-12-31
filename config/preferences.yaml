@@ -1,5 +1,5 @@
-# Personal job-search preferences for the daily digest.
-# Matching should be case-insensitive and use whole words/phrases.
+# Personal job-search preferences for the daily digest and dashboard.
+# Matching is case-insensitive and uses whole words/phrases.
 # Edit these lists as your interests change; the Python code only reads them.
 
 candidate:
@@ -9,6 +9,8 @@ candidate:
 
 locations:
   remote_only: true            # Exclude on-site and hybrid roles
+  # A lead must be open to Philippines-based applicants applying directly.
+  # Worldwide postings and postings that name the Philippines qualify.
   accept:
     - Philippines
     - PH
@@ -16,76 +18,95 @@ locations:
     - Anywhere
     - Anywhere in the World
     - Global
-    - APAC
-    - Asia-Pacific
-    - Asia
-    - Southeast Asia
+  # Postings limited to a region are excluded, even when the region includes
+  # the Philippines, because they are not clearly open to direct PH applicants.
+  exclude_region_restricted: true
   # If the listing does not say where applicants may live, put it in "Needs review".
   unknown: review
 
 employment_types:
-  # Accept every employment type, including listings that do not state one.
-  allow_any: true
+  # Contract, part-time, and freelance work only.
+  allow: [contract, part_time, freelance]
+  # Full-time corporate employment is excluded.
+  exclude: [full_time, internship]
+  # Postings that do not state a type go to "Needs review".
+  unknown: review
 
 compensation:
-  # Currency affects ranking only. It is a preference, not a hard filter.
-  preferred_currencies: [USD, AUD]
-  other_foreign_currencies_preferred: true
+  # Any dollar currency counts as preferred pay.
+  preferred_currencies: [USD, AUD, CAD, NZD, SGD, HKD, BND, FJD, TWD]
+  other_foreign_currencies_preferred: false
   local_currency: PHP
-  exclude_local_currency: false   # Set to true to hide jobs that only pay in PHP
+  exclude_local_currency: true    # Hide jobs that only pay in PHP
+  exclude_non_dollar_currency: true
   unknown: keep                   # Many good listings omit salary; show "Salary not listed"
 
 schedule:
-  latest_start: "11:00"           # 11:00 AM PHT is still acceptable
-  # Assumption: a required start before 06:00 PHT is treated as an overnight shift.
+  latest_start: "11:00"           # A morning Manila shift starts by 11:00 AM PHT
   earliest_start: "06:00"
-  accept_flexible: true
+  accept_flexible: true           # Flexible, output-based, or self-chosen hours
   accept_async: true
+  # Fixed night shifts and required US/EU overlap are excluded.
+  exclude_night_shift: true
+  exclude_required_overlap: true
   # Unstated or unclear hours go into a separate "Needs review" section.
   unknown: review
 
 titles:
   include:
-    - AI Automation Specialist
-    - Automation Developer
-    - AI Implementation Specialist
+    - AI Automation Engineer
+    - Automation Engineer
     - AI Engineer
-    - Creative Technologist
-    - Workflow Automation Specialist
-    - GIS & Remote Sensing Specialist
+    - LLM Engineer
+    - AI Agent Engineer
+    - AI Implementation Specialist
+    - Workflow Automation Engineer
+    - Automation Developer
 
-  # Close variations to try as well. Exclusions always win over these.
+  # Close variations. Exclusions always win over these.
   synonyms:
-    AI Automation Specialist:
-      - AI & Automation Specialist
-      - AI and Automation Specialist
-      - AI Automation Expert
-      - AI Automation Engineer
-    Automation Developer:
-      - Automation Engineer
+    AI Automation Engineer:
+      - AI Automation Developer
+      - AI Automation Specialist
+      - AI and Automation Engineer
+      - AI & Automation Engineer
+    Automation Engineer:
+      - Automation Developer
+      - Automation Specialist
       - n8n Developer
-      - Automation and Integration Specialist
-    AI Implementation Specialist:
-      - AI Implementation Consultant
-      - AI Solutions Implementer
+      - n8n Engineer
+      - Make Developer
+      - Zapier Developer
+      - Zapier Expert
+      - No-Code Automation Engineer
+      - Low-Code Automation Engineer
+      - Integration Engineer
     AI Engineer:
       - Applied AI Engineer
-      - LLM Engineer
       - Generative AI Engineer
-    Creative Technologist:
-      - Creative Technology Specialist
-    Workflow Automation Specialist:
+      - GenAI Engineer
+      - Machine Learning Engineer
+    LLM Engineer:
+      - LLM Developer
+      - LLM Application Engineer
+      - Prompt Engineer
+    AI Agent Engineer:
+      - AI Agents Engineer
+      - Agent Engineer
+      - Agentic AI Engineer
+      - AI Agent Developer
+    AI Implementation Specialist:
+      - AI Implementation Engineer
+      - AI Implementation Consultant
+      - AI Solutions Engineer
+      - AI Solutions Implementer
+    Workflow Automation Engineer:
       - Workflow Automation Developer
-      - Workflow Automation Engineer
-    GIS & Remote Sensing Specialist:
-      - GIS Specialist
-      - Remote Sensing Specialist
-      - Geospatial Specialist
-      - GIS Developer
-      - Geospatial Engineer
+      - Workflow Automation Specialist
+      - Workflow Engineer
 
 exclude:
-  # Exclusions are applied before inclusion, except where noted below.
+  # Exclusions are applied before inclusion.
   titles:
     generic_software_engineer:
       - Software Engineer
@@ -142,37 +163,44 @@ exclude:
       - RLHF
 
 search_queries:
-  - AI automation
-  - workflow automation
-  - automation developer
-  - AI implementation
-  - AI engineer
-  - creative technologist
-  - GIS
-  - remote sensing
+  - AI automation engineer
+  - automation engineer
   - n8n
+  - Make.com
+  - Zapier
+  - LLM engineer
+  - AI agent
+  - AI implementation
+  - workflow automation
 
 ranking:
-  # Suggested points for a transparent, rule-based score.
+  # Points for a transparent, rule-based fit score.
   exact_title_match: 30
   synonym_title_match: 20
   preferred_currency: 20
-  other_foreign_currency: 10
+  other_foreign_currency: 0
   philippines_explicit: 10
   confirmed_schedule: 15
-  climate_or_social_good: 10
+  contract_type_stated: 5
   posted_within_3_days: 5
   local_currency_only: -15
   good_keywords:
-    - climate
-    - environment
-    - sustainability
-    - conservation
-    - remote sensing
-    - GIS
-    - renewable
-    - nonprofit
-    - AI for good
+    - n8n
+    - Make.com
+    - Zapier
+    - LLM
+    - AI agent
+    - AI agents
+    - workflow automation
+    - API integration
+
+# Dashboard defaults. The site opens with these filters applied.
+dashboard_defaults:
+  contract: contract,part_time,freelance
+  eligibility: ph,worldwide
+  shift: morning,async
+  pay: dollar_or_unstated
+  min_score: 40
 
 sources:
   # Core public sources. Optional and restricted sources are disabled.
@@ -204,11 +232,12 @@ digest:
   timezone: Asia/Manila
   local_time: "07:00"
   storage_path: data/seen.json
+  site_url: https://job-lead-tracker.pages.dev
   max_jobs_per_email: 30       # Extra jobs stay unsent and appear in a later digest
   send_when_empty: false
   dedupe_retention_days: 90    # Keep hashes at least as long as listings remain visible
   dashboard_retention_days: 90 # How long leads stay in data/leads.json for the dashboard
-  dashboard_max_leads: 500     # Leads you marked in the dashboard are kept there regardless
+  dashboard_max_leads: 500
 
 llm:
   enabled: true                # Optional annotation; rule-based filtering always works
@@ -223,4 +252,4 @@ llm:
     # Paid models are never called automatically when a free quota runs out.
     provider: gemini
     model: gemini-3.5-flash-lite
-    monthly_budget_usd: 2.00   # Suggested cap; change to suit your budget
+    monthly_budget_usd: 2.00

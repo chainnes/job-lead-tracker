@@ -23,6 +23,7 @@ def test_digest_escapes_html_and_includes_sections(preferences):
     assert "Evil &lt;script&gt;" in html
     assert "reliefweb_rss" in html
     assert "Open listing" in html
+    assert "job-lead-tracker.pages.dev" in html
     assert "AI Automation Specialist" in text
 
 
