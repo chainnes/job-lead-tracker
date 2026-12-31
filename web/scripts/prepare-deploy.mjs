@@ -66,7 +66,13 @@ export async function ensureProject(call, databaseId, kvId) {
     if (needsDb) productionUpdate.d1_databases = { DB: { id: databaseId } };
     if (needsKv) productionUpdate.kv_namespaces = { CACHE: { namespace_id: kvId } };
     if (needsAi) productionUpdate.ai_bindings = { AI: {} };
-    await call("PATCH", path, { deployment_configs: { production: productionUpdate } });
+    // Cloudflare requires fail_open to match in production and preview.
+    await call("PATCH", path, {
+      deployment_configs: {
+        production: productionUpdate,
+        preview: { ...productionUpdate },
+      },
+    });
   }
   return {
     url: `https://${project.subdomain}`,
