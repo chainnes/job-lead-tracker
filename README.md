@@ -216,3 +216,51 @@ Each job shows its title, company, location, employment type, salary, schedule, 
 - **Missed or repeated email:** If the email is sent but saving history fails, the next run may repeat some jobs. Saving only after sending avoids losing jobs.
 
 More design notes, a module-by-module walkthrough, and recruiter talking points are in [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md). Research sources are in [docs/RESEARCH.md](docs/RESEARCH.md).
+
+---
+
+## Portfolio summary
+
+**Job Lead Tracker** is listed on [charlenecordero.com/portfolio](https://charlenecordero.com/portfolio) under **AI & Automation**.
+
+Tracker that pulls remote dollar-paying roles from public job boards, ranks them against saved preferences, and emails a daily 7 AM digest.
+
+- **Portfolio status:** Live
+- **Live demo:** [https://job-lead-tracker.pages.dev](https://job-lead-tracker.pages.dev)
+- **Portfolio tags:** Python, GitHub Actions, Web dashboard
+
+## Features
+
+- Collects remote roles from public job boards
+- Ranks leads against saved preferences
+- Daily 7 AM email digest
+- Web dashboard with filters
+
+## Project structure
+
+Top-level files and folders:
+
+```
+.env.example
+.github/
+.gitignore
+README.md
+config/
+data/
+docs/
+job_lead_tracker/
+pyproject.toml
+requirements-dev.txt
+requirements.txt
+tests/
+web/
+```
+
+## Roadmap
+
+- More public job sources
+- Application status tracking
+
+## License
+
+No license file is included yet. Until one is added, all rights are reserved by the author. Ask before reusing the code or content.
