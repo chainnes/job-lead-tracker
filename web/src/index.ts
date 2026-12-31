@@ -1,16 +1,29 @@
 import appJs from "../generated/app.txt";
 import leadsJson from "../generated/leads.txt";
+import finderJs from "../generated/finder.txt";
+import finderHtml from "./pages/finder.html";
 import styles from "../generated/styles.txt";
 import dashboardHtml from "./pages/dashboard.html";
 import loginHtml from "./pages/login.html";
 import briefingMd from "../generated/briefing.txt";
 import { cleanLead, MAX_NOTES, normalizeStatus, type Lead } from "../shared/leads";
 import { isSignedIn, login, logout, MIN_PASSWORD_LENGTH } from "./auth";
+import { deepLinks, safeUrl, stripHtml, type FinderJob } from "../shared/finder";
+import { searchJobs, type FinderEnv } from "./finder/search";
+import { rankJobs } from "./finder/rank";
 
 interface AppEnv extends Omit<Env, "AUTH_ENABLED" | "DASHBOARD_PASSWORD"> {
   // "true" turns the password sign-in back on. Anything else leaves the dashboard open.
   AUTH_ENABLED?: string;
   DASHBOARD_PASSWORD?: string;
+  JSEARCH_RAPIDAPI_KEY?: string;
+  ADZUNA_APP_ID?: string;
+  ADZUNA_APP_KEY?: string;
+  JOOBLE_API_KEY?: string;
+  CAREERJET_AFFID?: string;
+  SERPAPI_KEY?: string;
+  USAJOBS_API_KEY?: string;
+  USAJOBS_EMAIL?: string;
 }
 
 const MAX_BODY_BYTES = 32 * 1024;
@@ -223,6 +236,93 @@ function briefingPage(markdown: string): string {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Briefing · Job leads</title><link rel="stylesheet" href="/styles.css"></head><body><main class="shell briefing"><p><a href="/">← Back to leads</a></p>${out.join("\n")}</main></body></html>`;
 }
 
+
+const FINDER_SEARCHES_PER_MINUTE = 8;
+
+async function withinFinderLimit(request: Request, db: D1Database): Promise<boolean> {
+  const time = Math.floor(Date.now() / 1000);
+  const cutoff = time - 60;
+  const row = await db
+    .prepare(
+      `INSERT INTO write_limits (client, writes, window_start) VALUES (?1, 1, ?2)
+       ON CONFLICT (client) DO UPDATE SET
+         writes = CASE WHEN window_start > ?3 THEN writes + 1 ELSE 1 END,
+         window_start = CASE WHEN window_start > ?3 THEN window_start ELSE ?2 END
+       RETURNING writes`,
+    )
+    .bind(`finder:${clientId(request)}`, time, cutoff)
+    .first<{ writes: number }>();
+  return (row?.writes ?? 1) <= FINDER_SEARCHES_PER_MINUTE;
+}
+
+async function finderSearch(request: Request, env: AppEnv): Promise<Response> {
+  if (!(await withinFinderLimit(request, env.DB))) return json({ error: "Too many searches. Wait a minute and try again." }, 429);
+  const raw = await readBody(request);
+  if (raw === null) return json({ error: "Request too large" }, 413);
+  let body: { query?: string; category?: string; profile?: string };
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return json({ error: "Invalid JSON" }, 400);
+  }
+  const query = String(body.query || "").slice(0, 120);
+  const category = String(body.category || "Any").slice(0, 40);
+  const profile = String(body.profile || "").slice(0, 1500);
+  const result = await searchJobs(query, category, env);
+  const ai = await rankJobs(result.jobs, profile, env.AI);
+  return json({ ...result, links: deepLinks([query, category].filter(Boolean).join(" ")), ai });
+}
+
+async function finderSave(request: Request, db: D1Database): Promise<Response> {
+  if (!(await withinWriteLimit(request, db))) return json({ error: "Too many saves. Wait a minute and try again." }, 429);
+  const raw = await readBody(request);
+  if (raw === null) return json({ error: "Request too large" }, 413);
+  let body: { job?: Partial<FinderJob> };
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return json({ error: "Invalid JSON" }, 400);
+  }
+  const job = body.job;
+  if (!job || typeof job.id !== "string" || typeof job.title !== "string" || !safeUrl(String(job.url || ""))) {
+    return json({ error: "A job with a title and link is required" }, 400);
+  }
+  const snapshot = cleanLead({
+    id: job.id.slice(0, 600),
+    source: "finder",
+    title: job.title,
+    company: job.company || "",
+    url: job.url,
+    location: job.location || "",
+    employment_type: job.contract || "",
+    salary: job.salary || "",
+    schedule: job.workplace || "",
+    bucket: "review",
+    score: 0,
+    summary: stripHtml(job.description || "", 600),
+    attribution: job.source || "Finder",
+    collected_at: new Date().toISOString(),
+    posted_at: job.postedAt || null,
+    category: "other",
+    contract_type: "unknown",
+    eligibility: "unknown",
+    schedule_kind: "unknown",
+    pay_currency: job.currency || "",
+    pay_hourly_usd: null,
+    pay_monthly_usd: job.salaryMin ?? null,
+    hire_speed: 0,
+  });
+  await db
+    .prepare(
+      `INSERT INTO lead_status (lead_id, status, notes, snapshot) VALUES (?1, 'Saved', '', ?2)
+       ON CONFLICT (lead_id) DO UPDATE SET status = 'Saved', snapshot = excluded.snapshot,
+         updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')`,
+    )
+    .bind(snapshot.id, JSON.stringify(snapshot))
+    .run();
+  return json({ ok: true });
+}
+
 async function handle(request: Request, env: AppEnv): Promise<Response> {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -259,6 +359,8 @@ async function handle(request: Request, env: AppEnv): Promise<Response> {
 
   if (method === "GET" && path === "/") return html(dashboardHtml);
   if (method === "GET" && path === "/app.js") return respond(appJs, "text/javascript");
+  if (method === "GET" && path === "/finder") return html(finderHtml);
+  if (method === "GET" && path === "/finder.js") return respond(finderJs, "text/javascript");
   if (method === "GET" && path === "/briefing") return html(briefingPage(briefingMd));
   if (method === "GET" && path === "/api/session") {
     // Editing needs sign-in, so the public page stays read-only while sign-in is off.
@@ -266,6 +368,8 @@ async function handle(request: Request, env: AppEnv): Promise<Response> {
     return json({ authEnabled, canEdit: signedIn, signedIn });
   }
   if (method === "GET" && path === "/api/leads") return leadsResponse(env.DB);
+  if (method === "POST" && path === "/api/finder/search") return finderSearch(request, env);
+  if (method === "POST" && path === "/api/finder/save") return finderSave(request, env.DB);
   if (method === "GET" && path === "/api/status") {
     const includeNotes = authEnabled && (await isSignedIn(request, env.DB, password));
     return listSaved(env.DB, includeNotes);

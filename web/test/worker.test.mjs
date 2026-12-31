@@ -42,7 +42,8 @@ describe("public dashboard with sign-in off", () => {
   test("pages and data open without signing in", async () => {
     assert.match(await (await get("/")).text(), /Job leads/);
     assert.match(await (await get("/briefing")).text(), /Fit score/);
-    for (const path of ["/api/leads", "/api/status", "/api/session", "/app.js"]) {
+    assert.match(await (await get("/finder")).text(), /Generate jobs/);
+    for (const path of ["/api/leads", "/api/status", "/api/session", "/app.js", "/finder.js"]) {
       assert.equal((await get(path)).status, 200, path);
     }
     const leads = await (await get("/api/leads")).json();

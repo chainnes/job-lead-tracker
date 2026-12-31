@@ -12,6 +12,10 @@
     // DASHBOARD_PASSWORD secret to require sign-in again.
     "AUTH_ENABLED": "false"
   },
+  "kv_namespaces": [
+    { "binding": "CACHE", "id": "00000000000000000000000000000000" }
+  ],
+  "ai": { "binding": "AI" },
   "d1_databases": [
     {
       "binding": "DB",

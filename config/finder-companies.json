@@ -1,0 +1,5 @@
+{
+  "greenhouse": ["gitlab", "cloudflare", "automattic"],
+  "lever": ["palantir"],
+  "ashby": ["ashby", "ramp"]
+}
