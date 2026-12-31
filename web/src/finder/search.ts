@@ -39,6 +39,15 @@ async function getJson(url: string, init: RequestInit = {}): Promise<unknown> {
   return response.text();
 }
 
+function normalizeDate(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const numeric = Number(value);
+  const date = Number.isFinite(numeric) && numeric > 1000000000
+    ? new Date(numeric > 100000000000 ? numeric : numeric * 1000)
+    : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
 function job(raw: RawJob): FinderJob | null {
   const title = stripHtml(raw.title || "", 180);
   const url = safeUrl(raw.url || "");
@@ -59,7 +68,7 @@ function job(raw: RawJob): FinderJob | null {
     salary: stripHtml(raw.salary || "", 80),
     salaryMin: typeof raw.salaryMin === "number" ? raw.salaryMin : null,
     currency: (raw.currency || "").toUpperCase().slice(0, 3),
-    postedAt: raw.postedAt || null,
+    postedAt: normalizeDate(raw.postedAt),
     tags: (raw.tags || []).map((tag) => stripHtml(String(tag), 40)).filter(Boolean).slice(0, 6),
     description,
   };
@@ -522,7 +531,7 @@ function score(job: FinderJob, words: string[]): number {
 
 export async function searchJobs(query: string, category: string, env: FinderEnv): Promise<{ jobs: FinderJob[]; counts: SourceCount[]; cached: boolean }> {
   const search = categoryQuery(category, query);
-  const cacheKey = `finder:v2:${search.toLowerCase()}`;
+  const cacheKey = `finder:v3:${search.toLowerCase()}`;
   if (env.CACHE) {
     const cached = await env.CACHE.get(cacheKey, "json");
     if (cached && typeof cached === "object") {
