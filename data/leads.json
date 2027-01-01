@@ -197,7 +197,7 @@
       "pay_currency": "",
       "pay_hourly_usd": null,
       "pay_monthly_usd": null,
-      "hire_speed": 85,
+      "hire_speed": 70,
       "closes_at": null,
       "collected_at": "2026-12-31T08:01:24+00:00"
     },
@@ -274,7 +274,7 @@
       "pay_currency": "",
       "pay_hourly_usd": null,
       "pay_monthly_usd": null,
-      "hire_speed": 70,
+      "hire_speed": 55,
       "closes_at": null,
       "collected_at": "2026-12-29T02:36:37+00:00"
     },
@@ -355,14 +355,14 @@
     },
     {
       "name": "himalayas",
-      "count": 248,
+      "count": 249,
       "error": null,
       "skipped": false,
       "skip_reason": null
     },
     {
       "name": "jobicy",
-      "count": 118,
+      "count": 112,
       "error": null,
       "skipped": false,
       "skip_reason": null
@@ -376,7 +376,7 @@
     },
     {
       "name": "remotive",
-      "count": 10,
+      "count": 9,
       "error": null,
       "skipped": false,
       "skip_reason": null
@@ -390,15 +390,15 @@
     },
     {
       "name": "working_nomads",
-      "count": 35,
+      "count": 36,
       "error": null,
       "skipped": false,
       "skip_reason": null
     },
     {
       "name": "reliefweb_rss",
-      "count": 0,
-      "error": "https://reliefweb.int/jobs/rss.xml: HTTP 202 from https://reliefweb.int/jobs/rss.xml; https://feeds.feedburner.com/reliefweb/jobs: feed contained no job items",
+      "count": 20,
+      "error": null,
       "skipped": false,
       "skip_reason": null
     },
@@ -410,5 +410,5 @@
       "skip_reason": null
     }
   ],
-  "generated_at": "2026-12-31T08:08:49+00:00"
+  "generated_at": "2027-01-01T03:33:43+00:00"
 }
